@@ -5,6 +5,7 @@ members = [
     "crates/gpuemu-daemon",
     "crates/gpuemu",
     "crates/gpuemu-client",
+    "crates/gpuemu-ptx",
 ]
 
 [workspace.package]
