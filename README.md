@@ -17,11 +17,13 @@
 </p>
 
 <p align="center">
+  <a href="https://gpuemu.skelfresearch.com"><b>Website</b></a> •
   <a href="https://docs.skelfresearch.com/gpuemu">Documentation</a> •
   <a href="https://docs.skelfresearch.com/gpuemu/getting-started/quickstart">Quick Start</a> •
   <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem">The Problem</a> •
   <a href="#research--evidence">Research</a> •
-  <a href="https://github.com/Skelf-Research/gpuemu/discussions">Community</a>
+  <a href="https://github.com/Skelf-Research/gpuemu/discussions">Community</a> •
+  <a href="https://skelfresearch.com">Skelf Research</a>
 </p>
 
 ---
@@ -281,3 +283,15 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) at your o
 </p>
 
 [paper-repo]: https://github.com/Skelf-Research/gpuemu-paper
+
+---
+
+## Part of Skelf Research
+
+`gpuemu` is built by **[Skelf Research](https://skelfresearch.com)** — an independent UK AI research lab publishing production-grade open-source projects.
+
+🌐 [Website](https://gpuemu.skelfresearch.com) · 📚 [Documentation](https://docs.skelfresearch.com/gpuemu) · 🔬 [All projects](https://skelfresearch.com/projects) · 🤗 [Hugging Face](https://huggingface.co/skelfresearch)
+
+**Related projects:** [numaperf](https://numaperf.skelfresearch.com) (NUMA-first Rust runtime) · [zviz](https://zviz.skelfresearch.com) (container isolation) · [sigc](https://sigc.skelfresearch.com) (the quant's compiler)
+
+<sub>Released under MIT / Apache-2.0. © Skelf Research Limited.</sub>
