@@ -74,13 +74,18 @@ reference); only the optional artifact step needs one.
 
 | Capability | What it does | What you gain |
 |---|---|---|
-| **fp64 reference oracle** | Validates kernel output against a high-precision CPU reference, per dtype | A real correctness signal — not "it matched on the one shape we happened to try" |
+| **fp64 reference oracle** | Validates kernel output against an fp64-promoted CPU reference, per dtype | A real correctness signal — not "it matched on the one shape we happened to try" |
 | **Op-schema-aware fuzzing** | Per-op generator with boundary + regular + adversarial value distributions | Coverage of the partial-tile and edge cases your kernel actually breaks on |
-| **Per-op calibrated tolerances** | A p95-of-controls × 1.5 envelope, fit per op and dtype | Catches real regressions without flagging normal floating-point noise |
+| **Tolerance class + calibration** | Per-op/per-dtype tolerance class (fused-op + bf16/fp16 accumulation) plus a p95-of-controls × 1.5 calibration fit | Catches real regressions without flagging normal floating-point noise |
 | **Static PTX/SASS lint** | Register pressure, spills, and instruction counts vs a baseline | A performance-regression gate on the compiled artifact |
-| **Reproducible RNG** | Bit-identical xorshift128+ in Rust and Python; exact input snapshots | Every failure replays byte-for-byte from its seed, on any machine |
+| **Reproducible RNG + replay** | Bit-identical xorshift128+ in Rust and Python; exact input snapshots; a portable reproducer JSON | Every failure replays byte-for-byte from its seed, on any machine |
+| **Local CPU execution** ([`gpuemu-ptx`](crates/gpuemu-ptx)) | A functional PTX interpreter runs a kernel's emitted PTX on CPU (scalar/elementwise today; WMMA on the roadmap) | Validate without a GPU at all — no cloud round-trip for the ops it covers |
+| **Rust-native client** ([`gpuemu-client`](crates/gpuemu-client)) | Drive fuzzing + the oracle from Rust via a `run_op` closure | Integrate from a Rust harness with no Python/torch bridge |
 
-Every default above is backed by a measured study — see **[Research & evidence](#research--evidence)**.
+The evaluation defaults are anchored to a measured study — see **[Research & evidence](#research--evidence)**.
+The 24/26-op kernel corpus behind those numbers lives in the
+[gpuemu research program][paper-repo]; ready-made fp64 references for the
+built-in op schemas ship in the Python client's `gpuemu.references`.
 
 ## What teams gain
 

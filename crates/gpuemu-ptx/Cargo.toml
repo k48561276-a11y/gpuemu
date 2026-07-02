@@ -1,0 +1,16 @@
+[package]
+name = "gpuemu-ptx"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+authors = { workspace = true }
+repository = { workspace = true }
+homepage = { workspace = true }
+documentation = { workspace = true }
+rust-version = { workspace = true }
+description = "A functional (correctness-focused, not cycle-accurate) PTX interpreter for gpuemu — execute emitted PTX on CPU."
+
+[dependencies]
+thiserror = { workspace = true }
+
+[dev-dependencies]
