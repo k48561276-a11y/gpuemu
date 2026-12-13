@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Skelf-Research/gpuemu/actions"><img src="https://img.shields.io/github/actions/workflow/status/Skelf-Research/gpuemu/ci.yml?branch=main&style=flat-square&logo=github" alt="CI"></a>
+  <a href="https://github.com/skelf-labs/gpuemu/actions"><img src="https://img.shields.io/github/actions/workflow/status/skelf-labs/gpuemu/ci.yml?branch=main&style=flat-square&logo=github" alt="CI"></a>
   <a href="https://crates.io/crates/gpuemu"><img src="https://img.shields.io/crates/v/gpuemu?style=flat-square&logo=rust&color=orange" alt="Crates.io"></a>
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/v/gpuemu?style=flat-square&logo=python&logoColor=white" alt="PyPI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=gpuemu.gpuemu"><img src="https://img.shields.io/visual-studio-marketplace/v/gpuemu.gpuemu?style=flat-square&logo=visualstudiocode&logoColor=white&label=VS%20Code" alt="VS Code"></a>
@@ -22,7 +22,7 @@
   <a href="https://docs.skelfresearch.com/gpuemu/getting-started/quickstart">Quick Start</a> •
   <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem">The Problem</a> •
   <a href="#research--evidence">Research</a> •
-  <a href="https://github.com/Skelf-Research/gpuemu/discussions">Community</a> •
+  <a href="https://github.com/skelf-labs/gpuemu/discussions">Community</a> •
   <a href="https://skelfresearch.com">Skelf Research</a>
 </p>
 

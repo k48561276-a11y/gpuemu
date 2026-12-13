@@ -473,4 +473,4 @@ If your issue is not covered here:
 - Check the [FAQ](faq.md) for general questions.
 - Review the [Configuration](../getting-started/configuration.md) reference to ensure your `gpuemu.toml` is correct.
 - Inspect daemon logs with `gpuemu daemon logs` for detailed error information.
-- Search existing issues in the [GitHub repository](https://github.com/Skelf-Research/gpuemu/issues).
+- Search existing issues in the [GitHub repository](https://github.com/skelf-labs/gpuemu/issues).

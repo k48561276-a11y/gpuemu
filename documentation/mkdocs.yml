@@ -2,8 +2,8 @@ site_name: gpuemu
 site_description: GPU-less development, assessment, and validation for deep learning kernels
 site_url: https://docs.skelfresearch.com/gpuemu
 
-repo_name: Skelf-Research/gpuemu
-repo_url: https://github.com/Skelf-Research/gpuemu
+repo_name: skelf-labs/gpuemu
+repo_url: https://github.com/skelf-labs/gpuemu
 
 theme:
   name: material
@@ -128,6 +128,6 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/Skelf-Research/gpuemu
+      link: https://github.com/skelf-labs/gpuemu
   version:
     provider: mike

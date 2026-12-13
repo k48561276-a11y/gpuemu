@@ -49,8 +49,8 @@ all = [
 [project.urls]
 Homepage = "https://docs.skelfresearch.com/gpuemu"
 Documentation = "https://docs.skelfresearch.com/gpuemu"
-Repository = "https://github.com/Skelf-Research/gpuemu"
-Issues = "https://github.com/Skelf-Research/gpuemu/issues"
+Repository = "https://github.com/skelf-labs/gpuemu"
+Issues = "https://github.com/skelf-labs/gpuemu/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]

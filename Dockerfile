@@ -67,6 +67,6 @@ RUN if [ "$WITH_TORCH" = "1" ]; then \
 WORKDIR /work
 
 # The image's default ENTRYPOINT is the gpuemu CLI; commands like
-# `docker run ghcr.io/skelf-research/gpuemu:vX ci --format sarif` work as-is.
+# `docker run ghcr.io/skelf-labs/gpuemu:vX ci --format sarif` work as-is.
 ENTRYPOINT ["gpuemu"]
 CMD ["--help"]

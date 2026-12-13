@@ -2,14 +2,14 @@
 
 [![Crates.io](https://img.shields.io/crates/v/gpuemu?style=flat-square&logo=rust&color=orange)](https://crates.io/crates/gpuemu)
 [![docs.rs](https://img.shields.io/docsrs/gpuemu?style=flat-square&logo=docsdotrs)](https://docs.rs/gpuemu)
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/Skelf-Research/gpuemu)
+[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
 **The `gpuemu` command line — catch silently-wrong GPU kernels before they ship.**
 
 This crate installs the `gpuemu` binary: a single command to fuzz deep-learning kernels
 against an fp64 reference oracle, lint compiled PTX/SASS, gate CI on correctness
 regressions, and emit signed correctness reports. It's the front door to the
-[gpuemu](https://github.com/Skelf-Research/gpuemu) project — it manages the
+[gpuemu](https://github.com/skelf-labs/gpuemu) project — it manages the
 [`gpuemu-daemon`](https://crates.io/crates/gpuemu-daemon) for you.
 
 ---
@@ -21,7 +21,7 @@ The field-standard correctness check — `torch.allclose(kernel(x), ref(x), atol
 buggy kernels (tail-mask leaks, accumulator-scale bugs, missing normalisation,
 online-softmax rescale errors) as correct. `gpuemu` replaces it with an operator-aware
 regime that caught **100%** of those bugs across 5 GPU classes with **zero** false positives
-on controls (P1). See the [project README](https://github.com/Skelf-Research/gpuemu#readme)
+on controls (P1). See the [project README](https://github.com/skelf-labs/gpuemu#readme)
 for the P1–P4 evidence.
 
 ## Install

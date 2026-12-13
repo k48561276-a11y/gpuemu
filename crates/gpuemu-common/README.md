@@ -2,9 +2,9 @@
 
 [![Crates.io](https://img.shields.io/crates/v/gpuemu-common?style=flat-square&logo=rust&color=orange)](https://crates.io/crates/gpuemu-common)
 [![docs.rs](https://img.shields.io/docsrs/gpuemu-common?style=flat-square&logo=docsdotrs)](https://docs.rs/gpuemu-common)
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/Skelf-Research/gpuemu)
+[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
-**Shared foundation for [gpuemu](https://github.com/Skelf-Research/gpuemu) — the GPU-less correctness oracle that catches silently-wrong GPU kernels before they reach production.**
+**Shared foundation for [gpuemu](https://github.com/skelf-labs/gpuemu) — the GPU-less correctness oracle that catches silently-wrong GPU kernels before they reach production.**
 
 This crate holds the types, wire protocol, deterministic RNG, and configuration that the
 [`gpuemu-daemon`](https://crates.io/crates/gpuemu-daemon), the
@@ -28,7 +28,7 @@ LLM-style buggy kernels — tail-mask leaks, accumulator-scale bugs, missing nor
 online-softmax rescale errors — as "correct". gpuemu replaces it with an
 operator-domain–aware regime: an fp64 reference oracle, op-schema-aware fuzzing,
 per-op calibrated tolerances, and static PTX/SASS lint. See the
-[full project README](https://github.com/Skelf-Research/gpuemu#readme) for the P1–P4
+[full project README](https://github.com/skelf-labs/gpuemu#readme) for the P1–P4
 evidence.
 
 ## What's in this crate

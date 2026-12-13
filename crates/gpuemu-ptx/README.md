@@ -1,10 +1,10 @@
 # gpuemu-ptx
 
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/Skelf-Research/gpuemu)
+[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
 **A functional PTX interpreter — execute emitted PTX on the CPU for correctness validation.**
 
-Part of [gpuemu](https://github.com/Skelf-Research/gpuemu). This is the foundation
+Part of [gpuemu](https://github.com/skelf-labs/gpuemu). This is the foundation
 of **Path B**: running a kernel's PTX on CPU so L1 correctness validation needs no
 GPU at all — collapsing the edit → validate loop from a cloud GPU round-trip to
 milliseconds. It is a *correctness* interpreter (matches results), not a

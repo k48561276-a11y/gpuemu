@@ -72,7 +72,7 @@ That's it — skip ahead to the [Python client](#2-python-client-gpuemu). The st
 For contributors, or to track `main`, clone the repository and build the release binary:
 
 ```bash
-git clone https://github.com/Skelf-Research/gpuemu.git
+git clone https://github.com/skelf-labs/gpuemu.git
 cd gpuemu
 cargo build --release
 ```

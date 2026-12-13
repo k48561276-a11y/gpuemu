@@ -1,8 +1,8 @@
 # gpuemu-client
 
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/Skelf-Research/gpuemu)
+[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
-**Rust-native client for the [gpuemu](https://github.com/Skelf-Research/gpuemu) validation daemon.**
+**Rust-native client for the [gpuemu](https://github.com/skelf-labs/gpuemu) validation daemon.**
 
 Drive the daemon's op-schema fuzzer and reference oracle directly from Rust —
 generate fuzzed inputs, run your kernel in a closure, and validate the output —

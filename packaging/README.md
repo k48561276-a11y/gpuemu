@@ -32,7 +32,7 @@ conda install -c conda-forge gpuemu
 Two delivery paths. Until acceptance into homebrew-core, ship via a tap:
 
 ```bash
-brew tap skelf-research/gpuemu https://github.com/Skelf-Research/homebrew-gpuemu
+brew tap skelf-labs/gpuemu https://github.com/Skelf-Research/homebrew-gpuemu
 brew install gpuemu
 ```
 

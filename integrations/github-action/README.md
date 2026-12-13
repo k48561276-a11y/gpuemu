@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Skelf-Research/gpuemu@main
+      - uses: skelf-labs/gpuemu@main
         with:
           config: gpuemu.toml
           parallel: 8

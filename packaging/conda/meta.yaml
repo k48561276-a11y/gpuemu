@@ -10,7 +10,7 @@ source:
   # the GitHub release tarball of the Rust crates. The recipe ships two
   # subpackages: gpuemu-py (Python client) and gpuemu (the Rust CLI +
   # daemon).
-  url: https://github.com/Skelf-Research/gpuemu/archive/refs/tags/v{{ version }}.tar.gz
+  url: https://github.com/skelf-labs/gpuemu/archive/refs/tags/v{{ version }}.tar.gz
   sha256: 0000000000000000000000000000000000000000000000000000000000000000  # filled at release
 
 build:
@@ -58,7 +58,7 @@ about:
     illusions caught across 5 GPU classes; see the four-paper artefact at
     sarkar-dipankar/gpuemu-paper).
   doc_url: https://docs.skelfresearch.com/gpuemu
-  dev_url: https://github.com/Skelf-Research/gpuemu
+  dev_url: https://github.com/skelf-labs/gpuemu
 
 extra:
   recipe-maintainers:
