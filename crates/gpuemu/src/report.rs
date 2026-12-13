@@ -406,7 +406,7 @@ impl TextReport {
 
                 text.push_str(&format!(
                     "{:<30} {:>10} {:>10} {:>12} {:>10} {}\n",
-                    &diff.kernel_name.chars().take(30).collect::<String>(),
+                    diff.kernel_name.chars().take(30).collect::<String>(),
                     format_delta(diff.register_delta),
                     format_delta(diff.spill_delta),
                     format_delta(diff.local_memory_delta),

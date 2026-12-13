@@ -367,7 +367,7 @@ pub fn render_template(template: &str, substitutions: &[(&str, &str)]) -> String
     let mut result = template.to_string();
     // Sort by key length descending to avoid partial matches
     let mut sorted_subs: Vec<_> = substitutions.to_vec();
-    sorted_subs.sort_by(|a, b| b.0.len().cmp(&a.0.len()));
+    sorted_subs.sort_by_key(|b| std::cmp::Reverse(b.0.len()));
     for (key, value) in sorted_subs {
         result = result.replace(&format!("{{{{{}}}}}", key), value);
     }
