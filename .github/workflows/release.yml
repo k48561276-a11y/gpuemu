@@ -168,16 +168,17 @@ jobs:
       run: cargo build --release --locked --target ${{ matrix.target }}
 
     - name: Smoke test
-      if: matrix.run
       shell: bash
       run: |
         set -euo pipefail
         bin=target/${{ matrix.target }}/release
-        out=$("$bin/gpuemu" --version)
-        echo "$out"
-        [ "$out" = "gpuemu ${{ needs.meta.outputs.version }}" ]
-        test -x "$bin/gpuemu-daemon"
         file "$bin/gpuemu" "$bin/gpuemu-daemon"
+        test -x "$bin/gpuemu-daemon"
+        if [ "${{ matrix.run }}" = "true" ]; then
+          out=$("$bin/gpuemu" --version)
+          echo "$out"
+          [ "$out" = "gpuemu ${{ needs.meta.outputs.version }}" ]
+        fi
 
     - name: Package
       shell: bash

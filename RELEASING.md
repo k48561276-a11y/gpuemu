@@ -64,11 +64,13 @@ patch release. Don't move a published tag.
 
 ## After the release
 
-1. **Image visibility.** The first push creates the `gpuemu` package under the
-   skelf-labs org as **private**. Make it public once, in
-   <https://github.com/orgs/skelf-labs/packages/container/gpuemu/settings>
-   (Change visibility → Public). Until then the GitHub Action cannot pull the
-   image in other repositories. Then check:
+1. **Image visibility.** The first push creates the `gpuemu` container package
+   under the skelf-labs org. It is linked to this repository through the image's
+   `org.opencontainers.image.source` label, but a new package can still start
+   out **private**. Check
+   <https://github.com/orgs/skelf-labs/packages/container/gpuemu/settings> and
+   set it to Public if needed (a one-time step). While it is private, the
+   GitHub Action cannot pull the image from other repositories. Then check:
 
    ```bash
    docker run --rm ghcr.io/skelf-labs/gpuemu:v0.1.0 --version

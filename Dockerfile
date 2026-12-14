@@ -39,6 +39,11 @@ FROM debian:bookworm-slim AS runtime
 
 ARG WITH_TORCH=0
 
+# Links the ghcr.io package to the repository.
+LABEL org.opencontainers.image.source="https://github.com/skelf-labs/gpuemu" \
+      org.opencontainers.image.description="gpuemu CLI and daemon: runs and checks GPU kernels without a GPU" \
+      org.opencontainers.image.licenses="MIT OR Apache-2.0"
+
 # Runtime deps + Python for the gpuemu-py client.
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -60,11 +65,12 @@ RUN pip install --break-system-packages --no-cache-dir /tmp/gpuemu-py && \
     rm -rf /tmp/gpuemu-py
 
 # Optional: PyTorch (CPU) + Triton for the CI variant used by the GitHub Action.
-# triton 3.0.0 is the release paired with torch 2.4.0.
+# triton 3.0.0 is the release paired with torch 2.4.0. The CPU wheel index is an
+# *extra* index so torch's dependencies still resolve from PyPI.
 RUN if [ "$WITH_TORCH" = "1" ]; then \
         pip install --break-system-packages --no-cache-dir \
-            torch==2.4.0 --index-url https://download.pytorch.org/whl/cpu && \
-        pip install --break-system-packages --no-cache-dir triton==3.0.0 numpy ; \
+            --extra-index-url https://download.pytorch.org/whl/cpu \
+            torch==2.4.0+cpu triton==3.0.0 numpy ; \
     fi
 
 # Default working dir for `docker run -v $PWD:/work`.
