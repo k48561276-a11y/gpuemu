@@ -214,6 +214,11 @@ enum Commands {
         /// Output file (stdout if not specified)
         #[arg(short, long)]
         output: Option<PathBuf>,
+
+        /// Also write the report of this run in another format, as FORMAT=PATH
+        /// (e.g. `--report-file json=summary.json`). May be repeated.
+        #[arg(long = "report-file", value_name = "FORMAT=PATH")]
+        report_files: Vec<String>,
     },
 
     /// Emit a correctness-coverage report (which configured ops have validation
@@ -376,7 +381,8 @@ fn main() -> Result<()> {
             parallel,
             format,
             output,
-        } => handle_ci(quick, baseline, parallel, format, output),
+            report_files,
+        } => handle_ci(quick, baseline, parallel, format, output, report_files),
         Commands::Report {
             format,
             output,
@@ -1320,7 +1326,21 @@ fn handle_ci(
     parallel: u32,
     format: String,
     output: Option<PathBuf>,
+    report_files: Vec<String>,
 ) -> Result<()> {
+    // Parse the extra outputs up front so a typo fails before a long run.
+    let extra_reports = report_files
+        .iter()
+        .map(|spec| {
+            let (fmt, path) = spec
+                .split_once('=')
+                .with_context(|| format!("--report-file expects FORMAT=PATH, got {:?}", spec))?;
+            let fmt = report::OutputFormat::from_str(fmt)
+                .with_context(|| format!("--report-file: unknown format {:?}", fmt))?;
+            Ok((fmt, PathBuf::from(path)))
+        })
+        .collect::<Result<Vec<_>>>()?;
+
     // A CI gate must not pass when nothing was validated: fail if the daemon
     // is not reachable.
     if !check_daemon_running() {
@@ -1356,6 +1376,12 @@ fn handle_ci(
                 println!("Report written to {:?}", path);
             } else {
                 println!("{}", report_content);
+            }
+
+            for (fmt, path) in extra_reports {
+                std::fs::write(&path, report::generate_report(&summary, fmt))
+                    .with_context(|| format!("Failed to write report to {:?}", path))?;
+                println!("Report written to {:?}", path);
             }
 
             // Exit with appropriate code
@@ -1654,13 +1680,29 @@ fn send_request(request: Request) -> Result<Response> {
     send_request_to(&socket_path, request)
 }
 
+/// How long to wait for the daemon's reply. Quick requests get 30 s. A CI run
+/// or fuzz campaign replies only when every case has run, which routinely takes
+/// minutes, so those wait up to `GPUEMU_REQUEST_TIMEOUT_SECS` (default 6 h, the
+/// GitHub Actions job limit).
+fn response_timeout(request: &Request) -> Duration {
+    if matches!(request, Request::RunCi { .. } | Request::FuzzOp { .. }) {
+        let secs = std::env::var("GPUEMU_REQUEST_TIMEOUT_SECS")
+            .ok()
+            .and_then(|v| v.parse::<u64>().ok())
+            .unwrap_or(6 * 60 * 60);
+        Duration::from_secs(secs)
+    } else {
+        Duration::from_secs(30)
+    }
+}
+
 fn send_request_to(socket_path: &std::path::Path, request: Request) -> Result<Response> {
     let socket_url = format!("ipc://{}", socket_path.display());
 
     let socket = Socket::new(Protocol::Req0).context("Failed to create socket")?;
 
     socket
-        .set_opt::<nng::options::RecvTimeout>(Some(Duration::from_secs(30)))
+        .set_opt::<nng::options::RecvTimeout>(Some(response_timeout(&request)))
         .context("Failed to set timeout")?;
 
     socket

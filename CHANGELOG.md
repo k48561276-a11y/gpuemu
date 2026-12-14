@@ -39,8 +39,9 @@ The first tagged release. Its date is the date of the `v0.1.0` tag.
 - **Reports**: text, JSON, JUnit XML, SARIF 2.1.0 and PR-comment Markdown from
   `gpuemu ci` / `gpuemu report`; HTML reports with optional ed25519 signing
   (`gpuemu report --format html --signed`); correctness coverage as
-  Codecov/JSON/text (`gpuemu coverage`). `gpuemu reproduce --reproducer` writes a
-  self-contained reproducer.
+  Codecov/JSON/text (`gpuemu coverage`). `gpuemu ci --report-file FORMAT=PATH`
+  (repeatable) writes extra formats from the same run. `gpuemu reproduce
+  --reproducer` writes a self-contained reproducer.
 - **CI templates** from `gpuemu init --ci github|gitlab`, and an in-tree
   composite **GitHub Action** (`integrations/github-action`) that runs
   `gpuemu ci` in the release container image, uploads SARIF and posts a PR
@@ -60,8 +61,16 @@ The first tagged release. Its date is the date of the `v0.1.0` tag.
 
 - No Windows support. IPC uses Unix-domain sockets, so the release has no
   Windows binaries and the installer refuses to run on Windows.
-- `gpuemu ci` needs a running daemon and now exits non-zero if it cannot
-  reach one. It used to print a message and exit 0.
+- `gpuemu ci` needs a running daemon and exits non-zero if it cannot reach
+  one. It used to print a message and exit 0. `gpuemu ci`, `gpuemu test` and
+  `gpuemu fuzz` wait up to `GPUEMU_REQUEST_TIMEOUT_SECS` (default 6 h) for the daemon's
+  reply. Other requests time out after 30 s.
+- `gpuemu ci` stores only failures, not passing results, so a later
+  `gpuemu report` does not reproduce the CI run's pass counts. Use
+  `gpuemu ci --report-file` for that.
+- The daemon's socket lives at `~/.gpuemu/gpuemu.sock`. Unix socket paths are
+  limited to about 107 bytes, so a very long `$HOME` stops the daemon from
+  starting.
 - `gpuemu`, `gpuemu-common` and `gpuemu-daemon` 0.1.0 on crates.io, and
   `gpuemu` 0.1.0 on PyPI, were published in June 2026 from an earlier tree
   (with the repository URL of the project's previous GitHub location). They are

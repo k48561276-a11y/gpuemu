@@ -4,8 +4,8 @@ description: |
   SARIF results to GitHub Code Scanning, and post a single PR comment listing
   flagged ops with byte-for-byte replay seeds.
 
-  Built on top of the `gpuemu ci --format sarif` and
-  `gpuemu report --format pr-comment|json` CLI surface; see
+  Built on top of `gpuemu ci --format sarif --report-file pr-comment=...
+  --report-file json=...`; see
   docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to for what this catches.
 
 author: Skelf Labs
@@ -80,9 +80,9 @@ runs:
 
         docker pull "$GPUEMU_IMAGE"
 
-        # One container runs the daemon and both CLI calls, so the report sees
-        # the results the CI run stored. Run as the runner user so the output
-        # files are not owned by root.
+        # One container runs the daemon and `gpuemu ci`, which writes the SARIF,
+        # the PR comment and the JSON summary of the same run. Run as the
+        # runner user so the output files are not owned by root.
         rc=0
         docker run --rm \
           --user "$(id -u):$(id -g)" \
@@ -101,10 +101,11 @@ runs:
               gpuemu status 2>/dev/null | grep -q "Daemon: running" && break
               sleep 0.5
             done
-            gpuemu ci --parallel "$PARALLEL" --format sarif --output "$OUT/gpuemu.sarif"
+            gpuemu ci --parallel "$PARALLEL" \
+              --format sarif --output "$OUT/gpuemu.sarif" \
+              --report-file "pr-comment=$OUT/pr-comment.md" \
+              --report-file "json=$OUT/summary.json"
             rc=$?
-            gpuemu report --format pr-comment --output "$OUT/pr-comment.md" || true
-            gpuemu report --format json --output "$OUT/summary.json" || true
             kill "$daemon_pid" 2>/dev/null || true
             exit $rc
           ' || rc=$?
