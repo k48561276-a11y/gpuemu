@@ -11,7 +11,7 @@
 # the CI image used by the gpuemu validate-action.
 
 # ----- Stage 1: builder -----
-FROM rust:1.83-bookworm AS builder
+FROM rust:1.100-bookworm AS builder
 
 WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
