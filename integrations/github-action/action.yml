@@ -7,7 +7,7 @@ description: |
   Built on top of the `gpuemu ci --format sarif|pr-comment` CLI surface; see
   docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to for what this catches.
 
-author: Skelf Research <me@dipankar.name>
+author: Skelf Labs
 branding:
   icon: shield
   color: purple

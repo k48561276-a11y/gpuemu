@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/v/gpuemu?style=flat-square&logo=python&logoColor=white" alt="PyPI"></a>
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/pyversions/gpuemu?style=flat-square&logo=python&logoColor=white" alt="Python versions"></a>
-  <a href="https://github.com/skelf-labs/gpuemu/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square" alt="License"></a>
+  <a href="https://github.com/skelf-labs/gpuemu/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square" alt="License"></a>
   <a href="https://docs.skelfresearch.com/gpuemu"><img src="https://img.shields.io/badge/docs-skelfresearch.com-informational?style=flat-square" alt="Docs"></a>
 </p>
 

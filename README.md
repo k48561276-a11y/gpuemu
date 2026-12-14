@@ -9,21 +9,21 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/skelf-labs/gpuemu/actions"><img src="https://img.shields.io/github/actions/workflow/status/skelf-labs/gpuemu/ci.yml?branch=main&style=flat-square&logo=github" alt="CI"></a>
+  <a href="https://github.com/skelf-labs/gpuemu/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/skelf-labs/gpuemu/ci.yml?branch=main&style=flat-square&logo=github" alt="CI"></a>
   <a href="https://crates.io/crates/gpuemu"><img src="https://img.shields.io/crates/v/gpuemu?style=flat-square&logo=rust&color=orange" alt="Crates.io"></a>
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/v/gpuemu?style=flat-square&logo=python&logoColor=white" alt="PyPI"></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=gpuemu.gpuemu"><img src="https://img.shields.io/visual-studio-marketplace/v/gpuemu.gpuemu?style=flat-square&logo=visualstudiocode&logoColor=white&label=VS%20Code" alt="VS Code"></a>
-  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square" alt="License"></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square" alt="License: MIT OR Apache-2.0"></a>
 </p>
 
 <p align="center">
   <a href="https://gpuemu.skelfresearch.com"><b>Website</b></a> •
-  <a href="https://docs.skelfresearch.com/gpuemu">Documentation</a> •
+  <a href="https://docs.skelfresearch.com/gpuemu">Docs</a> •
   <a href="https://docs.skelfresearch.com/gpuemu/getting-started/quickstart">Quick Start</a> •
   <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem">The Problem</a> •
   <a href="#research--evidence">Research</a> •
   <a href="https://github.com/skelf-labs/gpuemu/discussions">Community</a> •
-  <a href="https://skelfresearch.com">Skelf Research</a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=gpuemu.gpuemu">VS Code extension</a> •
+  <a href="https://github.com/skelf-labs">Skelf Labs</a>
 </p>
 
 ---
@@ -270,7 +270,7 @@ cargo test                    # Rust (58 tests)
 cd gpuemu-py && pytest -v     # Python (11 tests, +7 daemon-live tests)
 ```
 
-See the [Contributing Guide](https://docs.skelfresearch.com/gpuemu/development/contributing).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Contributing Guide](https://docs.skelfresearch.com/gpuemu/development/contributing). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 
@@ -279,19 +279,7 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) at your o
 ---
 
 <p align="center">
-  <sub>Built with care by the <a href="https://skelfresearch.com">Skelf Research</a> team</sub>
+  <sub>A public release from <a href="https://github.com/skelf-labs">Skelf Labs</a>, an open-research AI lab based in Scotland.</sub>
 </p>
 
 [paper-repo]: https://github.com/Skelf-Research/gpuemu-paper
-
----
-
-## Part of Skelf Research
-
-`gpuemu` is built by **[Skelf Research](https://skelfresearch.com)** — an independent UK AI research lab publishing production-grade open-source projects.
-
-🌐 [Website](https://gpuemu.skelfresearch.com) · 📚 [Documentation](https://docs.skelfresearch.com/gpuemu) · 🔬 [All projects](https://skelfresearch.com/projects) · 🤗 [Hugging Face](https://huggingface.co/skelfresearch)
-
-**Related projects:** [numaperf](https://numaperf.skelfresearch.com) (NUMA-first Rust runtime) · [zviz](https://zviz.skelfresearch.com) (container isolation) · [sigc](https://sigc.skelfresearch.com) (the quant's compiler)
-
-<sub>Released under MIT / Apache-2.0. © Skelf Research Limited.</sub>

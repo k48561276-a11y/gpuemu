@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/gpuemu-daemon?style=flat-square&logo=rust&color=orange)](https://crates.io/crates/gpuemu-daemon)
 [![docs.rs](https://img.shields.io/docsrs/gpuemu-daemon?style=flat-square&logo=docsdotrs)](https://docs.rs/gpuemu-daemon)
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
 **The validation engine behind [gpuemu](https://github.com/skelf-labs/gpuemu) — catch silently-wrong GPU kernels before they reach production, without a GPU.**
 

@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/gpuemu?style=flat-square&logo=rust&color=orange)](https://crates.io/crates/gpuemu)
 [![docs.rs](https://img.shields.io/docsrs/gpuemu?style=flat-square&logo=docsdotrs)](https://docs.rs/gpuemu)
-[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
 **The `gpuemu` command line — catch silently-wrong GPU kernels before they ship.**
 
