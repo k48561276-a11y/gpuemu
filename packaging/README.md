@@ -29,14 +29,18 @@ conda install -c conda-forge gpuemu
 
 ## `homebrew/gpuemu.rb` — Homebrew formula
 
+> **Planned.** The tap below does not exist yet, and the formula's SHA-256
+> values are placeholders until the first tagged release.
+
 Two delivery paths. Until acceptance into homebrew-core, ship via a tap:
 
 ```bash
-brew tap skelf-labs/gpuemu https://github.com/Skelf-Research/homebrew-gpuemu
+# planned: the skelf-labs/homebrew-gpuemu tap is not created yet
+brew tap skelf-labs/gpuemu
 brew install gpuemu
 ```
 
-The tap repo is a new minimal repo `Skelf-Research/homebrew-gpuemu` with a
+The plan is a new minimal tap repo, `skelf-labs/homebrew-gpuemu`, with a
 single `Formula/gpuemu.rb` that we copy from here on every release. The
 SHA-256 placeholders are filled by running `brew fetch --build-from-source
 gpuemu` against the release tag and recording the resulting hashes.

@@ -1,12 +1,12 @@
 #!/bin/bash
 # gpuemu installer script
-# Usage: curl -fsSL https://gpuemu.dev/install.sh | sh
-#    or: curl -fsSL https://github.com/example/gpuemu/releases/latest/download/install.sh | sh
+# Usage: curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
+# Downloads the binary for this platform from the skelf-labs/gpuemu GitHub Releases.
 
 set -e
 
 # Configuration
-GITHUB_REPO="example/gpuemu"
+GITHUB_REPO="skelf-labs/gpuemu"
 INSTALL_DIR="${GPUEMU_INSTALL_DIR:-$HOME/.gpuemu}"
 BIN_DIR="$INSTALL_DIR/bin"
 

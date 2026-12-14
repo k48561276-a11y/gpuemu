@@ -1,11 +1,13 @@
 # The Evidence
 
 Every default in gpuemu is anchored to a measured study. This page summarises the four
-papers; the full LaTeX manuscripts, kernel corpus, and replayable B2 run records live in
-the [gpuemu-paper artefact](https://github.com/Skelf-Research/gpuemu-paper).
+papers. All four preprints are on arXiv, and the 26-op kernel corpus they were measured
+on, with the experiment drivers and analysis scripts, is public at
+[skelf-labs/gpuemu-corpus](https://github.com/skelf-labs/gpuemu-corpus). The papers'
+raw run artefacts are not yet public.
 
 All five papers ran on the same harness: vast.ai ephemeral GPUs (RTX 3060, A10, L40S,
-A100 SXM4, H100 NVL) → Backblaze B2 (`sarkar-dipankar-research/gpuemu/`) → always-destroy
+A100 SXM4, H100 NVL) → a private Backblaze B2 bucket for run records → always-destroy
 teardown. Every flagged failure replays byte-for-byte from a saved input snapshot.
 
 ---
@@ -37,6 +39,7 @@ buggy kernel is a benchmark "pass" and a gpuemu fail. Replace the oracle, catch 
 ## P2 — Tolerance calibration
 
 > *"Operator-aware mixed-precision tolerance calibration for tensor kernels"* — Sarkar, 2026.
+> [arXiv:2607.16228](https://arxiv.org/abs/2607.16228).
 
 **Question.** Does deriving per-op tolerances from measured controls beat a single
 hand-picked `atol=1e-5, rtol=1e-2`?
@@ -58,7 +61,7 @@ gap.
 ## P3 — Test-input generation
 
 > *"Test-input generation for tensor programs: what actually finds kernel bugs"* —
-> Sarkar, 2026.
+> Sarkar, 2026. [arXiv:2606.27396](https://arxiv.org/abs/2606.27396).
 
 **Question.** Among the seven plausible strategies for generating tensor-kernel test
 inputs, which catches the most bugs?
@@ -89,7 +92,7 @@ include boundary shapes, sample with an adversarial value distribution.
 ## P4 — Static PTX gating
 
 > *"Static PTX metrics track structural kernel regressions but miss semantic ones"* —
-> Sarkar, 2026.
+> Sarkar, 2026. [arXiv:2607.02541](https://arxiv.org/abs/2607.02541).
 
 **Question.** Can static PTX/SASS metrics (register count, spills, instruction count)
 gate performance regressions without hardware?
@@ -111,25 +114,32 @@ the sole correctness gate. The two methodologies are complementary, not competin
 
 ## Reproducing any result
 
-Each paper publishes:
+What is public today:
 
-- The LaTeX manuscript (`papers/p<N>/paper.tex` in
-  [gpuemu-paper](https://github.com/Skelf-Research/gpuemu-paper)).
-- The driver (`drivers/p<N>_*.py`).
-- The B2 run records (`sarkar-dipankar-research/gpuemu/`).
-- The kernel corpus (`corpus/`), including the paired buggy variants with documented
-  bug class.
+- The four preprints: P1 [arXiv:2606.20128](https://arxiv.org/abs/2606.20128),
+  P2 [arXiv:2607.16228](https://arxiv.org/abs/2607.16228),
+  P3 [arXiv:2606.27396](https://arxiv.org/abs/2606.27396),
+  P4 [arXiv:2607.02541](https://arxiv.org/abs/2607.02541).
+- The kernel corpus in [skelf-labs/gpuemu-corpus](https://github.com/skelf-labs/gpuemu-corpus):
+  16 correct controls and 10 LLM-style buggy variants, each with an fp64 reference (a
+  buggy variant reuses its control's) and per-op tolerances, plus the experiment drivers (`drivers/p<N>_*.py`) and the per-paper
+  analysis scripts (`analysis/`).
 
-To replay a flagged failure end-to-end:
+The papers' raw run artefacts (the per-run `results.jsonl` records and input snapshots)
+are not yet public, so a published number cannot yet be replayed from its original run
+record. You can run the corpus yourself and compare. The Triton kernels need a CUDA GPU
+with PyTorch and Triton installed; on a CPU-only machine, pass
+`--kernels softmax,softmax_llm_buggy,layernorm,matmul` to run just the numpy ops.
 
 ```bash
-git clone https://github.com/Skelf-Research/gpuemu-paper
-cd gpuemu-paper
-python3 scripts/replay_from_b2.py <run_id> <kernel> <iter>
+git clone https://github.com/skelf-labs/gpuemu-corpus
+cd gpuemu-corpus
+pip install -e .
+python3 drivers/p1_llm_kernels.py --run-id my-p1 --out runs/my-p1 \
+    --corpus gpuemu_corpus/data --oracle local --iters 8
 ```
 
-The replay loads the byte-for-byte input snapshot, re-runs through the daemon, and
-prints the verdict — proving the artefact is genuinely reproducible.
+The corpus README explains how to run the same drivers against a live gpuemu daemon.
 
 ---
 

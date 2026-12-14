@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: gpuemu/validate@v1
+      - uses: skelf-labs/gpuemu/integrations/github-action@main
         with:
           config: gpuemu.toml          # the project's op registrations
           parallel: 8

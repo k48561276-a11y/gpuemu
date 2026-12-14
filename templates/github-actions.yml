@@ -21,7 +21,7 @@ jobs:
 
     - name: Install gpuemu
       run: |
-        curl -fsSL https://gpuemu.dev/install.sh | sh
+        curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
         echo "$HOME/.gpuemu/bin" >> $GITHUB_PATH
 
     - name: Install Python dependencies
@@ -64,7 +64,7 @@ jobs:
 
     - name: Install gpuemu
       run: |
-        curl -fsSL https://gpuemu.dev/install.sh | sh
+        curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
         echo "$HOME/.gpuemu/bin" >> $GITHUB_PATH
 
     - name: Install Python dependencies

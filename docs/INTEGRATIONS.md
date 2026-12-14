@@ -513,7 +513,7 @@ jobs:
 
       - name: Install gpuemu
         run: |
-          curl -sSL https://gpuemu.dev/install.sh | sh
+          curl -sSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
           pip install gpuemu
 
       - name: Start daemon

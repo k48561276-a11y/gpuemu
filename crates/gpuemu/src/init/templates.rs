@@ -2,7 +2,7 @@
 
 /// Template for gpuemu.toml configuration file.
 pub const GPUEMU_TOML: &str = r#"# gpuemu configuration file
-# See https://gpuemu.dev/docs/configuration for full reference
+# See https://docs.skelfresearch.com/gpuemu/getting-started/configuration for full reference
 
 [project]
 name = "{{project_name}}"

@@ -5,7 +5,7 @@
 ### Linux / macOS
 
 ```bash
-curl -fsSL https://gpuemu.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
 ```
 
 This installs gpuemu to `~/.gpuemu/bin`. Add it to your PATH:
@@ -20,7 +20,7 @@ fish_add_path ~/.gpuemu/bin
 
 ### Windows
 
-Download the latest release from [GitHub Releases](https://github.com/example/gpuemu/releases) and extract to a directory in your PATH.
+Download the latest release from [GitHub Releases](https://github.com/skelf-labs/gpuemu/releases) and extract to a directory in your PATH.
 
 ## From Source
 
@@ -32,7 +32,7 @@ Download the latest release from [GitHub Releases](https://github.com/example/gp
 ### Build
 
 ```bash
-git clone https://github.com/example/gpuemu.git
+git clone https://github.com/skelf-labs/gpuemu.git
 cd gpuemu
 cargo build --release
 

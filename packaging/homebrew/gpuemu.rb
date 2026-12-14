@@ -1,7 +1,7 @@
 # Homebrew formula for gpuemu (CLI + daemon).
 #
-# Tap install (until this lands in homebrew-core):
-#   brew tap skelf-labs/gpuemu https://github.com/Skelf-Research/homebrew-gpuemu
+# Tap install (planned; the skelf-labs/homebrew-gpuemu tap does not exist yet):
+#   brew tap skelf-labs/gpuemu
 #   brew install gpuemu
 #
 # Or install from the formula directly (no tap):

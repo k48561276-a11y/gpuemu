@@ -139,7 +139,7 @@ jobs:
 
           ### Quick Install (Linux/macOS)
           ```bash
-          curl -fsSL https://gpuemu.dev/install.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
           ```
 
           ### Manual Install

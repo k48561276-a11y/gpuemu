@@ -604,7 +604,7 @@ impl SarifReport {
 // PR-comment (Markdown) Report
 // =============================================================================
 //
-// The output the `gpuemu/validate-action` GitHub Action posts as a single PR
+// The output the in-repo GitHub Action (`integrations/github-action`) posts as a single PR
 // comment via `gh pr comment`. Reads cleanly on github.com; each failure has a
 // one-line `gpuemu reproduce <seed>` link the reviewer can paste locally.
 

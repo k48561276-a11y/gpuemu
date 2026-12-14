@@ -21,8 +21,9 @@
   <a href="https://docs.skelfresearch.com/gpuemu/getting-started/quickstart">Quick Start</a> •
   <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem">The Problem</a> •
   <a href="#research--evidence">Research</a> •
-  <a href="https://github.com/skelf-labs/gpuemu/discussions">Community</a> •
-  <a href="https://marketplace.visualstudio.com/items?itemName=gpuemu.gpuemu">VS Code extension</a> •
+  <a href="https://github.com/skelf-labs/gpuemu/issues">Issues</a> •
+  <a href="vscode-gpuemu">VS Code extension</a> •
+  <a href="https://github.com/skelf-labs/gpuemu-corpus">Kernel corpus</a> •
   <a href="https://github.com/skelf-labs">Skelf Labs</a>
 </p>
 
@@ -119,8 +120,8 @@ cargo install gpuemu
 # Python client
 pip install gpuemu
 
-# VS Code extension (optional)
-code --install-extension gpuemu.gpuemu
+# VS Code extension (optional): not yet on the Marketplace;
+# build it from vscode-gpuemu/ in this repo
 ```
 
 ### Validate a kernel
@@ -229,18 +230,19 @@ Validation failures appear as red squiggles with code actions:
 ## Research & evidence
 
 gpuemu is the engineering product of a research program. The defaults above aren't
-hand-tuned guesses — each is anchored to a measured study, and all four ship as LaTeX
-manuscripts with replayable run records and a kernel corpus.
+hand-tuned guesses — each is anchored to a measured study. The four preprints are on
+arXiv, and the kernel corpus they were measured on is public.
 
 | # | Study | Headline finding |
 |---|---|---|
 | **P1** ([arXiv:2606.20128](https://arxiv.org/abs/2606.20128)) | The correctness illusion in LLM-generated GPU kernels | Seeded oracle catches **9/9** LLM-style bugs on the 24-op single-GPU corpus and **10/10** on the extended 26-op cross-GPU corpus across 5 GPU classes (RTX 3060, A10, L40S, A100 SXM4, H100 NVL), with **0 false positives** on controls |
-| **P2** | Operator-aware mixed-precision tolerance calibration | A p95-of-controls × 1.5 envelope raises kernel-bug recall from **65% to 82%** over a fixed `atol/rtol`, at zero precision cost |
-| **P3** | Test-input generation for tensor programs | Seven-strategy ablation: adversarial sampling wins at **93% recall**; "regular shapes only" misses **100%** of tail-mask bugs |
-| **P4** | Static PTX metrics track structural regressions but miss semantic ones | Structural Δregs / Δinstrs predicts Δperf% across 5 GPU classes; semantic bugs compile to **identical PTX** and need the correctness oracle |
+| **P2** ([arXiv:2607.16228](https://arxiv.org/abs/2607.16228)) | Operator-aware mixed-precision tolerance calibration | A p95-of-controls × 1.5 envelope raises kernel-bug recall from **65% to 82%** over a fixed `atol/rtol`, at zero precision cost |
+| **P3** ([arXiv:2606.27396](https://arxiv.org/abs/2606.27396)) | Test-input generation for tensor programs | Seven-strategy ablation: adversarial sampling wins at **93% recall**; "regular shapes only" misses **100%** of tail-mask bugs |
+| **P4** ([arXiv:2607.02541](https://arxiv.org/abs/2607.02541)) | Static PTX metrics track structural regressions but miss semantic ones | Structural Δregs / Δinstrs predicts Δperf% across 5 GPU classes; semantic bugs compile to **identical PTX** and need the correctness oracle |
 
-Full manuscripts, run-id records, and the replayable corpus live in the
-[gpuemu research program][paper-repo]. A one-page summary is on
+The 26-op kernel corpus, with the experiment drivers and the analysis scripts behind
+each table, is at [skelf-labs/gpuemu-corpus][corpus]. The paper's raw run artefacts
+are not yet public. A one-page summary is on
 [The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence).
 
 ---
@@ -282,4 +284,4 @@ Dual-licensed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) at your o
   <sub>A public release from <a href="https://github.com/skelf-labs">Skelf Labs</a>, an open-research AI lab based in Scotland.</sub>
 </p>
 
-[paper-repo]: https://github.com/Skelf-Research/gpuemu-paper
+[corpus]: https://github.com/skelf-labs/gpuemu-corpus

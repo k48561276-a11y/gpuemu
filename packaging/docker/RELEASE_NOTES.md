@@ -47,9 +47,9 @@ After the existing `release:` job, append:
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
 
-    # Two images: the lean default (no torch), and the CI variant the
-    # gpuemu/validate-action consumes (WITH_TORCH=1). Both go under the
-    # GitHub Container Registry namespace `ghcr.io/<owner>/gpuemu`.
+    # Two images: the lean default (no torch), and the CI variant the in-repo
+    # GitHub Action (integrations/github-action) consumes (WITH_TORCH=1). Both
+    # go under the GitHub Container Registry namespace `ghcr.io/<owner>/gpuemu`.
 
     - name: Build and push (lean)
       uses: docker/build-push-action@v6

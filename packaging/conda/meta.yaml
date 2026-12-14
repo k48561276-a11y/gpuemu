@@ -55,8 +55,8 @@ about:
     correctness oracle with an op-schema-aware seeded fuzzer + fp64 reference +
     per-op calibrated tolerances + static PTX/SASS lint. Catches LLM-generated
     GPU kernel bugs that ship past every public benchmark today (P1: 9/9
-    illusions caught across 5 GPU classes; see the four-paper artefact at
-    sarkar-dipankar/gpuemu-paper).
+    illusions caught across 5 GPU classes; see arXiv:2606.20128 and the
+    kernel corpus at https://github.com/skelf-labs/gpuemu-corpus).
   doc_url: https://docs.skelfresearch.com/gpuemu
   dev_url: https://github.com/skelf-labs/gpuemu
 

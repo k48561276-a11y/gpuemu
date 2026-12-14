@@ -16,7 +16,7 @@ jobs:
     - uses: actions/checkout@v4
     
     - name: Install gpuemu
-      run: curl -fsSL https://gpuemu.dev/install.sh | sh
+      run: curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
     
     - name: Run validation
       run: |
@@ -36,7 +36,7 @@ jobs:
 validate:
   image: python:3.11
   script:
-    - curl -fsSL https://gpuemu.dev/install.sh | sh
+    - curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
     - gpuemu daemon start --background
     - gpuemu ci --format junit --output results.xml
   artifacts:

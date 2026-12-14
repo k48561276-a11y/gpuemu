@@ -3,7 +3,7 @@
 ## Development Setup
 
 ```bash
-git clone https://github.com/example/gpuemu.git
+git clone https://github.com/skelf-labs/gpuemu.git
 cd gpuemu
 
 # Build all crates

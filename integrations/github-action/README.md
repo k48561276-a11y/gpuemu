@@ -4,9 +4,9 @@ A composite GitHub Action that runs the gpuemu correctness validator on every
 pull request, uploads SARIF 2.1.0 results to GitHub Code Scanning, and posts a
 single PR comment listing flagged ops with byte-for-byte replay seeds.
 
-This is the **in-tree PoC** of the action — the published action lives at
-`Skelf-Research/gpuemu-action` once stable. For now, point your workflow at the
-local path:
+This is the **in-tree PoC** of the action. A standalone published action is
+planned but does not exist yet. For now, point your workflow at the action's
+path inside this repo:
 
 ```yaml
 # .github/workflows/gpuemu.yml in a downstream repo
@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: skelf-labs/gpuemu@main
+      - uses: skelf-labs/gpuemu/integrations/github-action@main
         with:
           config: gpuemu.toml
           parallel: 8

@@ -12,7 +12,7 @@ variables:
     paths:
       - .pip-cache/
   before_script:
-    - curl -fsSL https://gpuemu.dev/install.sh | sh
+    - curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
     - export PATH="$HOME/.gpuemu/bin:$PATH"
     - pip install gpuemu-py
     - pip install -r requirements.txt || true

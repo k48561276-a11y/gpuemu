@@ -13,8 +13,8 @@ create-missing = true
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "coal"
-git-repository-url = "https://github.com/example/gpuemu"
-edit-url-template = "https://github.com/example/gpuemu/edit/main/docs/{path}"
+git-repository-url = "https://github.com/skelf-labs/gpuemu"
+edit-url-template = "https://github.com/skelf-labs/gpuemu/edit/main/docs/{path}"
 no-section-label = false
 additional-css = []
 
