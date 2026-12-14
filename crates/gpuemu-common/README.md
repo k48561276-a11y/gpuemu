@@ -4,7 +4,7 @@
 [![docs.rs](https://img.shields.io/docsrs/gpuemu-common?style=flat-square&logo=docsdotrs)](https://docs.rs/gpuemu-common)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](https://github.com/skelf-labs/gpuemu)
 
-**Shared foundation for [gpuemu](https://github.com/skelf-labs/gpuemu) — the GPU-less correctness oracle that catches silently-wrong GPU kernels before they reach production.**
+**Shared foundation for [gpuemu](https://github.com/skelf-labs/gpuemu) — a tool that runs and checks GPU kernels without a GPU, to catch silently-wrong kernels before they reach production.**
 
 This crate holds the types, wire protocol, deterministic RNG, and configuration that the
 [`gpuemu-daemon`](https://crates.io/crates/gpuemu-daemon), the

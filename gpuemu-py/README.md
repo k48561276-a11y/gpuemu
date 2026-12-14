@@ -12,7 +12,7 @@
 </p>
 
 `gpuemu` is the Python client for [**gpuemu**](https://github.com/skelf-labs/gpuemu),
-a GPU-less correctness oracle for deep-learning kernels. It plugs into PyTorch, JAX, and
+which runs and checks deep-learning GPU kernels without a GPU. It plugs into PyTorch, JAX, and
 TensorFlow and validates your CUDA/Triton kernels against a high-precision fp64 reference
 with op-schema-aware, adversarial inputs — finding the silent numerical bugs that
 `torch.allclose` misses.
