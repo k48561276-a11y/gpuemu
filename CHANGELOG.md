@@ -1,0 +1,72 @@
+# Changelog
+
+All notable changes to gpuemu are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/). Versions before 1.0 may change the
+CLI, config and wire protocol between minor releases.
+
+## [Unreleased]
+
+Nothing yet.
+
+## [0.1.0]
+
+The first tagged release. Its date is the date of the `v0.1.0` tag.
+
+### Added
+
+- **`gpuemu` CLI** (Rust): `daemon`, `init`, `test`, `status`, `version`,
+  `fuzz`, `reproduce`, `minimize`, `failures`, `lint`, `baseline`, `diff`,
+  `artifacts`, `ci`, `coverage`, `report` and `debug` (interactive REPL).
+- **`gpuemu-daemon`** (Rust): the validation engine the CLI, Python client and
+  VS Code extension talk to over NNG on a Unix-domain socket
+  (`~/.gpuemu/gpuemu.sock`). It holds the op-schema-aware seeded fuzzer, the
+  validator that compares kernel output with an fp64 CPU reference (reference
+  scripts run under `python3`), per-op/per-dtype tolerance classes with
+  calibration, the PTX/SASS artifact linter with baseline diffing, and sled
+  storage for results and failures.
+- **`gpuemu-common`**: shared types, wire protocol, config (`gpuemu.toml`) and
+  the deterministic xorshift128+ RNG used for seed replay.
+- **`gpuemu-client`**: a Rust client that drives fuzzing and the reference
+  check through a `run_op` closure.
+- **`gpuemu-ptx`**: a functional (not cycle-accurate) PTX interpreter that runs
+  scalar and elementwise kernels on the CPU. WMMA/tensor-core instructions are
+  not supported.
+- **Python client** (`gpuemu-py/`, package `gpuemu`): `Client`, client-side
+  fuzzing (`fuzz_op_client_side`), a seeded RNG that matches the Rust one
+  bit-for-bit, tolerance helpers, fp64 references for the built-in op schemas
+  (`gpuemu.references`) and adapters for PyTorch, JAX and TensorFlow.
+- **Reports**: text, JSON, JUnit XML, SARIF 2.1.0 and PR-comment Markdown from
+  `gpuemu ci` / `gpuemu report`; HTML reports with optional ed25519 signing
+  (`gpuemu report --format html --signed`); correctness coverage as
+  Codecov/JSON/text (`gpuemu coverage`). `gpuemu reproduce --reproducer` writes a
+  self-contained reproducer.
+- **CI templates** from `gpuemu init --ci github|gitlab`, and an in-tree
+  composite **GitHub Action** (`integrations/github-action`) that runs
+  `gpuemu ci` in the release container image, uploads SARIF and posts a PR
+  comment.
+- **VS Code extension** source (`vscode-gpuemu/`). It is not on the
+  Marketplace; build it from source.
+- **Distribution**: release workflow building Linux (x86_64 glibc, x86_64
+  static musl, aarch64) and macOS (x86_64, arm64) archives with
+  `SHA256SUMS.txt`; `scripts/install.sh`, which downloads the archive for the
+  current platform and verifies its checksum; a `Dockerfile` published as
+  `ghcr.io/skelf-labs/gpuemu` (`v0.1.0` and `latest`: lean, amd64 + arm64;
+  `v0.1.0-with-torch` and `ci`: with PyTorch 2.4.0 CPU + Triton, amd64).
+  Homebrew and conda-forge recipes are in `packaging/` with placeholder
+  checksums. They have not been submitted.
+
+### Known limitations
+
+- No Windows support. IPC uses Unix-domain sockets, so the release has no
+  Windows binaries and the installer refuses to run on Windows.
+- `gpuemu ci` needs a running daemon and now exits non-zero if it cannot
+  reach one. It used to print a message and exit 0.
+- `gpuemu`, `gpuemu-common` and `gpuemu-daemon` 0.1.0 on crates.io, and
+  `gpuemu` 0.1.0 on PyPI, were published in June 2026 from an earlier tree
+  (with the repository URL of the project's previous GitHub location). They are
+  not rebuilt from this tag, and crates.io/PyPI do not allow re-uploading a
+  version. `gpuemu-client` and `gpuemu-ptx` are not on crates.io.
+
+[Unreleased]: https://github.com/skelf-labs/gpuemu/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/skelf-labs/gpuemu/releases/tag/v0.1.0
