@@ -4,7 +4,8 @@ description: |
   SARIF results to GitHub Code Scanning, and post a single PR comment listing
   flagged ops with byte-for-byte replay seeds.
 
-  Built on top of the `gpuemu ci --format sarif|pr-comment` CLI surface; see
+  Built on top of the `gpuemu ci --format sarif` and
+  `gpuemu report --format pr-comment|json` CLI surface; see
   docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to for what this catches.
 
 author: Skelf Labs
@@ -14,7 +15,9 @@ branding:
 
 inputs:
   config:
-    description: Path to gpuemu.toml (relative to the repo root).
+    description: |
+      Path to gpuemu.toml (relative to the repo root). The file must be named
+      gpuemu.toml; the validator runs from its directory.
     required: false
     default: gpuemu.toml
   parallel:
@@ -35,10 +38,12 @@ inputs:
     default: "true"
   image-tag:
     description: |
-      ghcr.io image tag to use. `ci` is the with-torch variant; bare tags like
-      `v0.1.0` use the lean image. Pinning a version is recommended.
+      Tag of ghcr.io/skelf-labs/gpuemu to run. The default is the with-torch
+      image of the release this action version belongs to. `ci` is a moving
+      alias of the newest with-torch image; bare tags like `v0.1.0` and
+      `latest` are the lean image (no PyTorch).
     required: false
-    default: "ci"
+    default: "v0.1.0-with-torch"
 
 outputs:
   sarif-path:
@@ -58,51 +63,68 @@ runs:
       id: run
       shell: bash
       env:
-        GPUEMU_IMAGE: ghcr.io/${{ github.repository_owner }}/gpuemu:${{ inputs.image-tag }}
+        # Always the Skelf Labs image, whichever repository uses the action.
+        GPUEMU_IMAGE: ghcr.io/skelf-labs/gpuemu:${{ inputs.image-tag }}
+        GPUEMU_CONFIG: ${{ inputs.config }}
+        GPUEMU_PARALLEL: ${{ inputs.parallel }}
       run: |
-        set -eo pipefail
-        mkdir -p .gpuemu-out
+        set -euo pipefail
 
-        # Pull image (skip if already cached on the runner).
-        docker pull "$GPUEMU_IMAGE" || true
+        if [ "$(basename "$GPUEMU_CONFIG")" != "gpuemu.toml" ] || [ ! -f "$GPUEMU_CONFIG" ]; then
+          echo "::error::config '$GPUEMU_CONFIG' must be an existing file named gpuemu.toml"
+          exit 1
+        fi
+        config_dir=$(dirname "$GPUEMU_CONFIG")
+        out_dir=.gpuemu-out
+        mkdir -p "$out_dir"
 
-        # SARIF run.
+        docker pull "$GPUEMU_IMAGE"
+
+        # One container runs the daemon and both CLI calls, so the report sees
+        # the results the CI run stored. Run as the runner user so the output
+        # files are not owned by root.
+        rc=0
         docker run --rm \
+          --user "$(id -u):$(id -g)" \
+          -e HOME=/tmp/gpuemu-home \
+          -e OUT=/work/$out_dir \
+          -e PARALLEL="$GPUEMU_PARALLEL" \
           -v "$PWD":/work \
-          -w /work \
-          "$GPUEMU_IMAGE" \
-          ci \
-          --parallel "${{ inputs.parallel }}" \
-          --format sarif \
-          --output .gpuemu-out/gpuemu.sarif \
-          || RUN_FAILED=$?
+          -w "/work/$config_dir" \
+          --entrypoint bash \
+          "$GPUEMU_IMAGE" -c '
+            set -u
+            mkdir -p "$HOME"
+            gpuemu-daemon > "$OUT/daemon.log" 2>&1 &
+            daemon_pid=$!
+            for _ in $(seq 1 60); do
+              gpuemu status 2>/dev/null | grep -q "Daemon: running" && break
+              sleep 0.5
+            done
+            gpuemu ci --parallel "$PARALLEL" --format sarif --output "$OUT/gpuemu.sarif"
+            rc=$?
+            gpuemu report --format pr-comment --output "$OUT/pr-comment.md" || true
+            gpuemu report --format json --output "$OUT/summary.json" || true
+            kill "$daemon_pid" 2>/dev/null || true
+            exit $rc
+          ' || rc=$?
 
-        # PR-comment run — reads the same daemon-stored state; cheap.
-        docker run --rm \
-          -v "$PWD":/work \
-          -w /work \
-          "$GPUEMU_IMAGE" \
-          report \
-          --format pr-comment \
-          --output .gpuemu-out/pr-comment.md \
-          || true
-
-        # Surface the counts via jq if jq is present; otherwise grep.
-        if command -v jq >/dev/null; then
-          passed=$(jq -r '.passed // 0' .gpuemu-out/summary.json 2>/dev/null || echo 0)
-          failed=$(jq -r '.failed // 0' .gpuemu-out/summary.json 2>/dev/null || echo 0)
-        else
-          passed=0
-          failed=0
+        passed=$(jq -r '.passed // 0' "$out_dir/summary.json" 2>/dev/null || echo 0)
+        failed=$(jq -r '.failed // 0' "$out_dir/summary.json" 2>/dev/null || echo 0)
+        echo "gpuemu: passed=$passed failed=$failed exit=$rc"
+        if [ "$rc" != "0" ] && [ -f "$out_dir/daemon.log" ]; then
+          echo "::group::gpuemu-daemon log"; tail -n 100 "$out_dir/daemon.log"; echo "::endgroup::"
         fi
 
-        echo "sarif-path=.gpuemu-out/gpuemu.sarif" >> $GITHUB_OUTPUT
-        echo "passed=$passed" >> $GITHUB_OUTPUT
-        echo "failed=$failed" >> $GITHUB_OUTPUT
-        echo "exit-code=${RUN_FAILED:-0}" >> $GITHUB_OUTPUT
+        if [ -f "$out_dir/gpuemu.sarif" ]; then
+          echo "sarif-path=$out_dir/gpuemu.sarif" >> "$GITHUB_OUTPUT"
+        fi
+        echo "passed=$passed" >> "$GITHUB_OUTPUT"
+        echo "failed=$failed" >> "$GITHUB_OUTPUT"
+        echo "exit-code=$rc" >> "$GITHUB_OUTPUT"
 
     - name: Upload SARIF to Code Scanning
-      if: ${{ inputs.upload-sarif == 'true' && always() }}
+      if: ${{ always() && inputs.upload-sarif == 'true' && steps.run.outputs.sarif-path != '' }}
       uses: github/codeql-action/upload-sarif@v3
       with:
         sarif_file: ${{ steps.run.outputs.sarif-path }}
@@ -127,6 +149,6 @@ runs:
       shell: bash
       run: |
         if [ "${{ steps.run.outputs.exit-code }}" != "0" ]; then
-          echo "::error::gpuemu reported ${{ steps.run.outputs.failed }} failing ops."
+          echo "::error::gpuemu ci exited ${{ steps.run.outputs.exit-code }} (${{ steps.run.outputs.failed }} failing ops)."
           exit 1
         fi

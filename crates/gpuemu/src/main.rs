@@ -1321,10 +1321,10 @@ fn handle_ci(
     format: String,
     output: Option<PathBuf>,
 ) -> Result<()> {
-    // Check daemon is running
+    // A CI gate must not pass when nothing was validated: fail if the daemon
+    // is not reachable.
     if !check_daemon_running() {
-        println!("Daemon is not running. Start it with: gpuemu daemon start");
-        return Ok(());
+        anyhow::bail!("Daemon is not running. Start it with: gpuemu daemon start");
     }
 
     let output_format =

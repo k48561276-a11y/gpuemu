@@ -1,7 +1,12 @@
-#!/bin/bash
+#!/bin/sh
 # gpuemu installer script
 # Usage: curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
-# Downloads the binary for this platform from the skelf-labs/gpuemu GitHub Releases.
+# Pin a version: ... | GPUEMU_VERSION=v0.1.0 sh
+# Downloads the archive for this platform from the skelf-labs/gpuemu GitHub
+# Releases, verifies it against the release's SHA256SUMS.txt, and installs
+# `gpuemu` and `gpuemu-daemon` into $GPUEMU_INSTALL_DIR/bin (default ~/.gpuemu/bin).
+#
+# Asset names must match .github/workflows/release.yml.
 
 set -e
 
@@ -54,7 +59,7 @@ detect_platform() {
             os="darwin"
             ;;
         MINGW*|MSYS*|CYGWIN*|Windows_NT)
-            os="windows"
+            error "Windows binaries are not provided yet (Windows support is planned). Build from source with: cargo install gpuemu gpuemu-daemon"
             ;;
         *)
             error "Unsupported operating system: $(uname -s)"
@@ -103,6 +108,34 @@ download() {
     fi
 }
 
+# Verify the downloaded archive against the release's SHA256SUMS.txt.
+# Set GPUEMU_SKIP_CHECKSUM=1 to skip (not recommended).
+verify_checksum() {
+    local version="$1" artifact="$2" dir="$3"
+    local sums_url="https://github.com/${GITHUB_REPO}/releases/download/${version}/SHA256SUMS.txt"
+    local expected actual
+
+    if [ "${GPUEMU_SKIP_CHECKSUM:-0}" = "1" ]; then
+        warn "Skipping checksum verification (GPUEMU_SKIP_CHECKSUM=1)"
+        return 0
+    fi
+
+    info "Verifying checksum"
+    download "$sums_url" "$dir/SHA256SUMS.txt" || error "Could not download $sums_url"
+    expected=$(awk -v f="$artifact" '$2 == f || $2 == "*" f { print $1 }' "$dir/SHA256SUMS.txt")
+    [ -n "$expected" ] || error "No checksum for $artifact in SHA256SUMS.txt"
+
+    if command -v sha256sum >/dev/null 2>&1; then
+        actual=$(sha256sum "$dir/$artifact" | awk '{ print $1 }')
+    elif command -v shasum >/dev/null 2>&1; then
+        actual=$(shasum -a 256 "$dir/$artifact" | awk '{ print $1 }')
+    else
+        error "sha256sum or shasum is required to verify the download (or set GPUEMU_SKIP_CHECKSUM=1)"
+    fi
+
+    [ "$expected" = "$actual" ] || error "Checksum mismatch for $artifact: expected $expected, got $actual"
+}
+
 # Main installation
 main() {
     info "gpuemu installer"
@@ -134,9 +167,6 @@ main() {
         darwin-aarch64)
             artifact_name="gpuemu-darwin-aarch64.tar.gz"
             ;;
-        windows-x86_64)
-            artifact_name="gpuemu-windows-x86_64.zip"
-            ;;
         *)
             error "No pre-built binary available for $platform"
             ;;
@@ -150,31 +180,21 @@ main() {
     # Download and extract
     local tmp_dir
     tmp_dir=$(mktemp -d)
-    trap "rm -rf $tmp_dir" EXIT
+    trap "rm -rf '$tmp_dir'" EXIT
 
     info "Downloading from $download_url"
     download "$download_url" "$tmp_dir/$artifact_name"
 
+    verify_checksum "$version" "$artifact_name" "$tmp_dir"
+
     info "Extracting..."
-    case "$artifact_name" in
-        *.tar.gz)
-            tar -xzf "$tmp_dir/$artifact_name" -C "$tmp_dir"
-            ;;
-        *.zip)
-            unzip -q "$tmp_dir/$artifact_name" -d "$tmp_dir"
-            ;;
-    esac
+    tar -xzf "$tmp_dir/$artifact_name" -C "$tmp_dir"
 
     # Install binaries
     info "Installing to $BIN_DIR"
-    if [ "$platform" = "windows-x86_64" ]; then
-        cp "$tmp_dir/gpuemu.exe" "$BIN_DIR/"
-        cp "$tmp_dir/gpuemu-daemon.exe" "$BIN_DIR/"
-    else
-        cp "$tmp_dir/gpuemu" "$BIN_DIR/"
-        cp "$tmp_dir/gpuemu-daemon" "$BIN_DIR/"
-        chmod +x "$BIN_DIR/gpuemu" "$BIN_DIR/gpuemu-daemon"
-    fi
+    cp "$tmp_dir/gpuemu" "$BIN_DIR/"
+    cp "$tmp_dir/gpuemu-daemon" "$BIN_DIR/"
+    chmod +x "$BIN_DIR/gpuemu" "$BIN_DIR/gpuemu-daemon"
 
     success "gpuemu installed successfully!"
 

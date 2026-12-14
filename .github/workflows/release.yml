@@ -1,48 +1,152 @@
-# Binary release workflow for gpuemu
+# Release workflow for gpuemu.
+#
+# Two modes:
+#
+# - Tag push (`git push origin vX.Y.Z`): builds the binaries and container
+#   images, creates the GitHub Release with the archives + SHA256SUMS.txt, and
+#   pushes the images to ghcr.io/skelf-labs/gpuemu.
+# - Manual run (Actions -> Release -> Run workflow): a dry run. It builds and
+#   smoke-tests exactly the same archives and images, uploads the archives as a
+#   workflow artifact, and publishes nothing (no release, no tag, no image push).
+#
+# What gets published, and who consumes it:
+#
+#   GitHub Release assets            consumer
+#   gpuemu-linux-x86_64.tar.gz       scripts/install.sh, packaging/homebrew
+#   gpuemu-linux-x86_64-musl.tar.gz  manual download (static binary)
+#   gpuemu-linux-aarch64.tar.gz      scripts/install.sh, packaging/homebrew
+#   gpuemu-darwin-x86_64.tar.gz      scripts/install.sh, packaging/homebrew
+#   gpuemu-darwin-aarch64.tar.gz     scripts/install.sh, packaging/homebrew
+#   SHA256SUMS.txt                   scripts/install.sh (checksum verification)
+#
+#   ghcr.io/skelf-labs/gpuemu:vX.Y.Z             lean image, linux/amd64 + linux/arm64
+#   ghcr.io/skelf-labs/gpuemu:latest             moving alias of the newest lean image
+#   ghcr.io/skelf-labs/gpuemu:vX.Y.Z-with-torch  CI image (PyTorch CPU + Triton), linux/amd64
+#   ghcr.io/skelf-labs/gpuemu:ci                 moving alias of the newest CI image
+#
+# Each archive holds `gpuemu` and `gpuemu-daemon` at the top level plus the
+# licenses and README. Windows is not built: the IPC layer uses Unix-domain
+# sockets and Windows support is listed as planned in the README.
+#
+# Pre-release tags (anything with a `-`, e.g. v0.2.0-rc.1) are marked as
+# pre-releases and do not move `latest` or `ci`.
 name: Release
 
 on:
   push:
     tags:
       - 'v*'
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Release tag (e.g., v0.1.0)'
-        required: true
+  workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  IMAGE: ghcr.io/skelf-labs/gpuemu
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  # ---------------------------------------------------------------------------
+  # Work out the version and refuse to release if the version sources disagree.
+  # ---------------------------------------------------------------------------
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      publish: ${{ steps.v.outputs.publish }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Check versions agree
+      id: v
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")
+        tag="v${version}"
+        echo "Cargo.toml workspace version: ${version}"
+
+        fail=0
+        if ! grep -qE "^## \[${version//./\\.}\]" CHANGELOG.md; then
+          echo "::error file=CHANGELOG.md::no '## [${version}]' section"
+          fail=1
+        fi
+        action_tag=$(python3 - <<'PY'
+        import re
+        text = open("integrations/github-action/action.yml").read()
+        block = text.split("image-tag:", 1)[1]
+        print(re.search(r'default:\s*"([^"]+)"', block).group(1))
+        PY
+        )
+        if [ "${action_tag}" != "${tag}-with-torch" ]; then
+          echo "::error file=integrations/github-action/action.yml::default image-tag is '${action_tag}', expected '${tag}-with-torch'"
+          fail=1
+        fi
+        for f in packaging/homebrew/gpuemu.rb packaging/conda/meta.yaml; do
+          if ! grep -q "\"${version}\"" "$f"; then
+            echo "::error file=${f}::does not mention version ${version}"
+            fail=1
+          fi
+        done
+
+        if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+          publish=true
+          if [ "${GITHUB_REF_NAME}" != "${tag}" ]; then
+            echo "::error::pushed tag ${GITHUB_REF_NAME} does not match Cargo.toml version (${tag})"
+            fail=1
+          fi
+        else
+          publish=false
+          echo "Dry run (${GITHUB_EVENT_NAME}): nothing will be published."
+        fi
+        [ "$fail" = 0 ] || exit 1
+
+        case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+        {
+          echo "version=${version}"
+          echo "tag=${tag}"
+          echo "publish=${publish}"
+          echo "prerelease=${prerelease}"
+        } >> "$GITHUB_OUTPUT"
+
+  # ---------------------------------------------------------------------------
+  # Binary archives.
+  # ---------------------------------------------------------------------------
   build:
+    needs: meta
     strategy:
+      fail-fast: false
       matrix:
         include:
-          # Linux x86_64
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             artifact: gpuemu-linux-x86_64.tar.gz
-          # Linux x86_64 musl (static binary)
+            run: true
+          # Static binary.
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             artifact: gpuemu-linux-x86_64-musl.tar.gz
-          # Linux ARM64
-          - os: ubuntu-latest
+            run: true
+          # Native arm64 runner: no cross toolchain needed for the C deps (nng, zstd).
+          - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             artifact: gpuemu-linux-aarch64.tar.gz
-          # macOS x86_64
+            run: true
+          # Cross-compiled on the arm64 macOS runner; not executed there.
           - os: macos-latest
             target: x86_64-apple-darwin
             artifact: gpuemu-darwin-x86_64.tar.gz
-          # macOS ARM64 (Apple Silicon)
+            run: false
           - os: macos-latest
             target: aarch64-apple-darwin
             artifact: gpuemu-darwin-aarch64.tar.gz
-          # Windows x86_64
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            artifact: gpuemu-windows-x86_64.zip
+            run: true
 
     runs-on: ${{ matrix.os }}
 
@@ -54,12 +158,6 @@ jobs:
       with:
         targets: ${{ matrix.target }}
 
-    - name: Install cross-compilation tools (Linux ARM)
-      if: matrix.target == 'aarch64-unknown-linux-gnu'
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y gcc-aarch64-linux-gnu
-
     - name: Install musl tools
       if: matrix.target == 'x86_64-unknown-linux-musl'
       run: |
@@ -67,90 +165,254 @@ jobs:
         sudo apt-get install -y musl-tools
 
     - name: Build
-      run: cargo build --release --target ${{ matrix.target }}
-      env:
-        CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+      run: cargo build --release --locked --target ${{ matrix.target }}
 
-    - name: Package (Unix)
-      if: runner.os != 'Windows'
+    - name: Smoke test
+      if: matrix.run
+      shell: bash
       run: |
+        set -euo pipefail
+        bin=target/${{ matrix.target }}/release
+        out=$("$bin/gpuemu" --version)
+        echo "$out"
+        [ "$out" = "gpuemu ${{ needs.meta.outputs.version }}" ]
+        test -x "$bin/gpuemu-daemon"
+        file "$bin/gpuemu" "$bin/gpuemu-daemon"
+
+    - name: Package
+      shell: bash
+      run: |
+        set -euo pipefail
         mkdir -p dist
         cp target/${{ matrix.target }}/release/gpuemu dist/
         cp target/${{ matrix.target }}/release/gpuemu-daemon dist/
+        cp LICENSE-MIT LICENSE-APACHE README.md dist/
         chmod +x dist/gpuemu dist/gpuemu-daemon
-        cd dist && tar -czvf ../${{ matrix.artifact }} *
-
-    - name: Package (Windows)
-      if: runner.os == 'Windows'
-      shell: pwsh
-      run: |
-        New-Item -ItemType Directory -Force -Path dist
-        Copy-Item target/${{ matrix.target }}/release/gpuemu.exe dist/
-        Copy-Item target/${{ matrix.target }}/release/gpuemu-daemon.exe dist/
-        Compress-Archive -Path dist/* -DestinationPath ${{ matrix.artifact }}
+        tar -C dist -czf ${{ matrix.artifact }} gpuemu gpuemu-daemon LICENSE-MIT LICENSE-APACHE README.md
+        tar -tzvf ${{ matrix.artifact }}
 
     - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: ${{ matrix.artifact }}
         path: ${{ matrix.artifact }}
+        if-no-files-found: error
 
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-
+  # ---------------------------------------------------------------------------
+  # Container images. Built and smoke-tested on native runners in both modes;
+  # pushed by digest only when publishing (the tags are attached later, in
+  # `images`, once the GitHub Release exists).
+  # ---------------------------------------------------------------------------
+  docker:
+    needs: meta
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: lean
+            platform: linux/amd64
+            arch: amd64
+            os: ubuntu-latest
+            with_torch: '0'
+          - variant: lean
+            platform: linux/arm64
+            arch: arm64
+            os: ubuntu-24.04-arm
+            with_torch: '0'
+          - variant: with-torch
+            platform: linux/amd64
+            arch: amd64
+            os: ubuntu-latest
+            with_torch: '1'
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      packages: write
     steps:
     - uses: actions/checkout@v4
 
-    - name: Download all artifacts
+    - uses: docker/setup-buildx-action@v3
+
+    - name: Build image
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        platforms: ${{ matrix.platform }}
+        build-args: |
+          WITH_TORCH=${{ matrix.with_torch }}
+        load: true
+        tags: gpuemu-smoke:${{ matrix.variant }}
+
+    - name: Smoke test image
+      shell: bash
+      run: |
+        set -euo pipefail
+        img=gpuemu-smoke:${{ matrix.variant }}
+        out=$(docker run --rm "$img" --version)
+        echo "$out"
+        [ "$out" = "gpuemu ${{ needs.meta.outputs.version }}" ]
+        docker run --rm --entrypoint sh "$img" -c 'command -v gpuemu-daemon && python3 -c "import gpuemu, numpy; print(\"gpuemu-py ok\")"'
+        if [ "${{ matrix.with_torch }}" = "1" ]; then
+          docker run --rm --entrypoint python3 "$img" -c "import torch; print('torch', torch.__version__)"
+        fi
+        docker image ls "$img"
+
+    - name: Log in to ghcr.io
+      if: needs.meta.outputs.publish == 'true'
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Push by digest
+      id: push
+      if: needs.meta.outputs.publish == 'true'
+      uses: docker/build-push-action@v6
+      with:
+        context: .
+        platforms: ${{ matrix.platform }}
+        build-args: |
+          WITH_TORCH=${{ matrix.with_torch }}
+        outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+
+    - name: Export digest
+      if: needs.meta.outputs.publish == 'true'
+      shell: bash
+      run: |
+        mkdir -p digests
+        digest="${{ steps.push.outputs.digest }}"
+        touch "digests/${digest#sha256:}"
+
+    - name: Upload digest
+      if: needs.meta.outputs.publish == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: digests-${{ matrix.variant }}-${{ matrix.arch }}
+        path: digests/*
+        if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # Checksums + GitHub Release.
+  # ---------------------------------------------------------------------------
+  release:
+    needs: [meta, build, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Download archives
       uses: actions/download-artifact@v4
       with:
         path: artifacts
+        pattern: gpuemu-*
+        merge-multiple: true
 
-    - name: Get version
-      id: version
+    - name: Checksums and asset check
+      shell: bash
       run: |
-        if [ -n "${{ github.event.inputs.tag }}" ]; then
-          echo "version=${{ github.event.inputs.tag }}" >> $GITHUB_OUTPUT
-        else
-          echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-        fi
-
-    - name: Create checksums
-      run: |
+        set -euo pipefail
         cd artifacts
-        for dir in */; do
-          mv "$dir"* .
-          rm -rf "$dir"
-        done
-        sha256sum * > SHA256SUMS.txt
+        expected="gpuemu-darwin-aarch64.tar.gz
+        gpuemu-darwin-x86_64.tar.gz
+        gpuemu-linux-aarch64.tar.gz
+        gpuemu-linux-x86_64-musl.tar.gz
+        gpuemu-linux-x86_64.tar.gz"
+        actual=$(find . -maxdepth 1 -type f -printf '%f\n' | sort)
+        if [ "$actual" != "$(echo "$expected" | sed 's/^ *//' | sort)" ]; then
+          echo "::error::unexpected asset set:"; echo "$actual"; exit 1
+        fi
+        sha256sum gpuemu-* > SHA256SUMS.txt
+        cat SHA256SUMS.txt
 
-    - name: Create Release
-      uses: softprops/action-gh-release@v1
+    - name: Upload release bundle (dry-run evidence)
+      uses: actions/upload-artifact@v4
       with:
-        tag_name: ${{ steps.version.outputs.version }}
-        name: gpuemu ${{ steps.version.outputs.version }}
-        draft: false
-        prerelease: ${{ contains(steps.version.outputs.version, '-') }}
-        files: |
-          artifacts/*
-        body: |
-          ## Installation
+        name: release-bundle
+        path: artifacts/*
 
-          ### Quick Install (Linux/macOS)
+    - name: Create GitHub Release
+      if: needs.meta.outputs.publish == 'true'
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ needs.meta.outputs.tag }}
+        name: gpuemu ${{ needs.meta.outputs.tag }}
+        draft: false
+        prerelease: ${{ needs.meta.outputs.prerelease == 'true' }}
+        fail_on_unmatched_files: true
+        files: |
+          artifacts/gpuemu-*
+          artifacts/SHA256SUMS.txt
+        body: |
+          ## Install
+
+          Linux / macOS (x86_64 and arm64):
           ```bash
           curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
+          # or pin this version:
+          curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | GPUEMU_VERSION=${{ needs.meta.outputs.tag }} sh
           ```
 
-          ### Manual Install
-          1. Download the appropriate archive for your platform
-          2. Extract: `tar -xzf gpuemu-*.tar.gz` (Unix) or unzip (Windows)
-          3. Add to PATH or move to `/usr/local/bin`
+          Manual: download the archive for your platform, check it against
+          `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt --ignore-missing`),
+          then `tar -xzf gpuemu-*.tar.gz` and put `gpuemu` and `gpuemu-daemon`
+          on your `PATH`.
 
-          ### Verify
+          Container images:
           ```bash
-          gpuemu --version
+          docker run --rm ghcr.io/skelf-labs/gpuemu:${{ needs.meta.outputs.tag }} --version             # lean, amd64 + arm64
+          docker run --rm ghcr.io/skelf-labs/gpuemu:${{ needs.meta.outputs.tag }}-with-torch --version  # with PyTorch (CPU) + Triton, amd64
           ```
 
-          ## Changelog
-          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)
+          Windows binaries are not provided yet.
+
+          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ needs.meta.outputs.tag }}/CHANGELOG.md) for what is in this release.
+
+  # ---------------------------------------------------------------------------
+  # Attach tags to the pushed image digests (publish mode only).
+  # ---------------------------------------------------------------------------
+  images:
+    needs: [meta, release]
+    if: needs.meta.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+    - name: Download digests
+      uses: actions/download-artifact@v4
+      with:
+        path: digests
+        pattern: digests-*
+
+    - uses: docker/setup-buildx-action@v3
+
+    - name: Log in to ghcr.io
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Create and push manifests
+      shell: bash
+      run: |
+        set -euo pipefail
+        tag="${{ needs.meta.outputs.tag }}"
+        pre="${{ needs.meta.outputs.prerelease }}"
+        refs() { for d in digests/digests-"$1"-*/*; do echo "$IMAGE@sha256:$(basename "$d")"; done; }
+        mapfile -t lean_refs < <(refs lean)
+        mapfile -t torch_refs < <(refs with-torch)
+        echo "lean: ${lean_refs[*]}"; echo "with-torch: ${torch_refs[*]}"
+        [ "${#lean_refs[@]}" -eq 2 ] && [ "${#torch_refs[@]}" -eq 1 ] || { echo "::error::missing image digests"; exit 1; }
+
+        lean_tags=(-t "$IMAGE:$tag")
+        torch_tags=(-t "$IMAGE:$tag-with-torch")
+        if [ "$pre" != "true" ]; then
+          lean_tags+=(-t "$IMAGE:latest")
+          torch_tags+=(-t "$IMAGE:ci")
+        fi
+        docker buildx imagetools create "${lean_tags[@]}" "${lean_refs[@]}"
+        docker buildx imagetools create "${torch_tags[@]}" "${torch_refs[@]}"
+        docker buildx imagetools inspect "$IMAGE:$tag"
+        docker buildx imagetools inspect "$IMAGE:$tag-with-torch"

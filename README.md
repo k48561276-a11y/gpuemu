@@ -114,8 +114,14 @@ Want to pilot the enterprise tier (private rule packs, on-prem daemon, signed re
 ### Install
 
 ```bash
-# Rust daemon + CLI
-cargo install gpuemu
+# CLI + daemon, prebuilt (Linux / macOS, x86_64 + arm64; checksum-verified)
+curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
+
+# ...or build them from crates.io
+cargo install gpuemu gpuemu-daemon
+
+# ...or use the container image (ghcr.io/skelf-labs/gpuemu)
+docker run --rm ghcr.io/skelf-labs/gpuemu:latest --version
 
 # Python client
 pip install gpuemu
@@ -123,6 +129,9 @@ pip install gpuemu
 # VS Code extension (optional): not yet on the Marketplace;
 # build it from vscode-gpuemu/ in this repo
 ```
+
+Prebuilt binaries and container images are published from the first tagged
+GitHub release (v0.1.0) onwards; until then use `cargo install`.
 
 ### Validate a kernel
 

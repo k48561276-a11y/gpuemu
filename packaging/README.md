@@ -1,13 +1,16 @@
 # Packaging
 
 Distribution recipes for gpuemu beyond `cargo install` / `pip install` /
-`docker run`. The release workflow `.github/workflows/release.yml` already
+`docker run`. On a `v*` tag the release workflow `.github/workflows/release.yml`
 publishes:
 
-- pre-built binaries to GitHub Releases (linux/macos/windows × x86_64/arm64),
-- the Rust crates to crates.io,
-- the Python client to PyPI,
-- the Docker image to ghcr.io.
+- pre-built binaries to GitHub Releases (Linux x86_64 glibc + static musl,
+  Linux aarch64, macOS x86_64 + arm64) with a `SHA256SUMS.txt`,
+- container images to `ghcr.io/skelf-labs/gpuemu` (`vX.Y.Z` / `latest` lean,
+  `vX.Y.Z-with-torch` / `ci` with PyTorch).
+
+It does not publish to crates.io or PyPI; those are manual steps in
+[RELEASING.md](../RELEASING.md). No Windows binaries yet.
 
 This directory adds two more channels for users who don't reach for `cargo
 install`:
