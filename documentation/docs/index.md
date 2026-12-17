@@ -79,8 +79,9 @@ backed by four measured studies (P1–P4).
 
     Register pressure, spills, instruction count from the compiled artifact.
 
-    *Measured: structural Δregs predicts Δperf% consistently across H100 / A100 / L40S /
-    A10 / 3060 (P4).*
+    *Measured: Δregs / Δinstrs flag every structural bug and are identical across H100 /
+    A100 / L40S / A10 / 3060; they do not predict Δperf%, and semantic bugs leave the PTX
+    unchanged (P4).*
 
 -   :material-replay:{ .lg .middle } **Reproducible failures**
 

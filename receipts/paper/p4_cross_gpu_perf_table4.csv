@@ -1,0 +1,10 @@
+pair,rtx_3060_pct,a10_pct,l40s_pct,a100_sxm4_pct,h100_nvl_pct
+attention_triton->attention_triton_buggy,-17.7,-19.2,-0.0,+89.0,-3.9
+flash_attention_triton->flash_attention_triton_buggy,-0.4,+1.1,-3.0,+1.0,+0.3
+gelu_triton->gelu_triton_buggy,+3.2,+0.2,+9.4,-50.0,-0.8
+l2norm_triton->l2norm_triton_buggy,+0.3,-1.0,+8.1,+6.0,+18.4
+leaky_relu_triton->leaky_relu_triton_buggy,+4.2,-0.2,-12.5,+89.7,-8.1
+matmul_triton->matmul_triton_buggy,-2.8,+2.2,+3.1,-41.2,+0.6
+rmsnorm_triton->rmsnorm_triton_buggy,-0.7,-0.1,+2.7,+70.5,+0.4
+silu_triton->silu_triton_buggy,-0.6,+0.3,+0.5,+122.2,-5.1
+softmax_triton->softmax_triton_buggy,-2.2,+0.2,-0.9,+92.3,+3.1

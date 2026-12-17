@@ -1,0 +1,5 @@
+op,default_recall_pct,boundary_recall_pct,regular_recall_pct,adversarial_recall_pct,iters_per_cell
+softmax_llm_buggy,25,100,0,100,8
+softmax_triton_buggy,38,62,0,100,8
+attention_triton_buggy,50,25,38,100,8
+matmul_triton_buggy,62,75,50,88,8

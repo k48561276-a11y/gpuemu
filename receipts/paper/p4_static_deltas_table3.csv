@@ -1,0 +1,10 @@
+pair,delta_regs,delta_instrs,bug_class,same_on_all_5_gpus
+gelu_triton->gelu_triton_buggy,-8,-8,structural,yes
+matmul_triton->matmul_triton_buggy,-15,-8,structural,yes
+flash_attention_triton->flash_attention_triton_buggy,-36,-55,structural,yes
+attention_triton->attention_triton_buggy,-2,-2,structural,yes
+l2norm_triton->l2norm_triton_buggy,-1,-1,structural,yes
+rmsnorm_triton->rmsnorm_triton_buggy,-1,-1,structural,yes
+silu_triton->silu_triton_buggy,-1,-1,micro-structural,yes
+leaky_relu_triton->leaky_relu_triton_buggy,0,0,semantic,yes
+softmax_triton->softmax_triton_buggy,0,0,semantic,yes

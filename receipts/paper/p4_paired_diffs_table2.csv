@@ -1,0 +1,8 @@
+pair,gpu,run_id,delta_regs,delta_instrs,delta_ms_median,delta_perf_pct,bug_class
+gelu_triton->gelu_triton_buggy,RTX 3060,run-20260611-142511-884321,-8,-8,+0.0031,+3.2,structural
+matmul_triton->matmul_triton_buggy,RTX 3060,run-20260611-142511-884321,-15,-8,-0.0034,-2.8,structural
+l2norm_triton->l2norm_triton_buggy,RTX 3060,run-20260611-142511-884321,-1,-1,+0.0004,+0.3,structural
+silu_triton->silu_triton_buggy,RTX 3060,run-20260611-142511-884321,-1,-1,-0.0005,-0.6,micro-structural
+rmsnorm_triton->rmsnorm_triton_buggy,RTX 3060,run-20260611-142511-884321,-1,-1,-0.0007,-0.7,micro-structural
+leaky_relu_triton->leaky_relu_triton_buggy,RTX 3060,run-20260611-142511-884321,0,0,+0.0041,+4.2,semantic
+softmax_triton->softmax_triton_buggy,RTX 3060,run-20260611-142511-884321,0,0,-0.0023,-2.2,semantic

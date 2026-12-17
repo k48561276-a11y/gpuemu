@@ -3,13 +3,13 @@
 The files behind every number in the [README](../README.md) and
 [CLAIMS.md](../CLAIMS.md). They are copies of
 [`gpuemu-corpus/results/`](https://github.com/skelf-labs/gpuemu-corpus/tree/main/results)
-at gpuemu-corpus commit `39d260c`, which is the canonical location and has the
+at gpuemu-corpus commit `1122872`, which is the canonical location and has the
 full per-case `results.jsonl` files. `SHA256SUMS` lets you check that the
 copies match.
 
 | Directory | Where the numbers come from | Hardware | Reproducible here? |
 |---|---|---|---|
-| [`paper/`](paper) | Transcribed from the arXiv v2 preprints (P1 Fig. 2 and Table 2, P2 Table 1, P3 Table 2, P4 Table 5). The raw run files are in a private Backblaze B2 bucket and are **not public**. | RTX 3060, A10, L40S, A100 SXM4, H100 NVL | No: needs the GPUs, and the raw files are not public yet. |
+| [`paper/`](paper) | Transcribed from the arXiv v2 preprints (P1 Fig. 2 and Table 2, P2 Table 1, P3 Tables 2 and 3, P4 Tables 2 to 5). The raw run files are in a private Backblaze B2 bucket and are **not public**. | RTX 3060, A10, L40S, A100 SXM4, H100 NVL | No: needs the GPUs, and the raw files are not public yet. |
 | [`cpu-local/`](cpu-local) | Run on 2026-12-17 with gpuemu-corpus's local oracle (numpy kernels, fp64 reference). | CPU (i9-12950HX) | Yes. |
 | [`cpu-ptx/`](cpu-ptx) | Run on 2026-12-17: Triton compiles the corpus kernels to `sm_86` PTX and gpuemu's PTX interpreter (`crates/gpuemu-ptx`) runs them on the CPU. | CPU (i9-12950HX) | Yes. |
 

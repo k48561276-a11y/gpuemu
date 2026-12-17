@@ -114,7 +114,8 @@ l2norm and rmsnorm drop `sqrt`, silu β-confusion) all change Δregs and Δinstr
 `|Δregs| ≥ 1` gate flags every one, and the static deltas are identical on all 5 GPU
 classes. Measured Δperf% does not separate them: on RTX 3060 it ranges from −2.8 % to
 +3.2 % with no consistent sign (gelu_buggy: +3.2 %), inside the run-to-run noise of
-these sub-millisecond kernels. Semantic bugs (softmax `other=0.0` vs `-inf`, leaky_relu
+these sub-millisecond kernels, and it is not portable: the same pairs swing from −50 % to
++122 % on A100 SXM4 (P4 Table 4). Semantic bugs (softmax `other=0.0` vs `-inf`, leaky_relu
 wrong α) compile to **byte-identical PTX**: invisible to any static gate.
 
 **Why this matters.** Static PTX gating is a *cheap, useful pre-filter* but cannot be
