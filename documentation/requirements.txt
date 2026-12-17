@@ -1,3 +1,8 @@
+# Direct dependencies of the MkDocs site. Exact, hashed versions are in
+# requirements-lock.txt; install with
+#   pip install --require-hashes -r documentation/requirements-lock.txt
+# and regenerate it with
+#   uv pip compile documentation/requirements.txt -o documentation/requirements-lock.txt --python-version 3.12 --generate-hashes
 mkdocs>=1.5
 mkdocs-material>=9.8.2
 mkdocstrings[python]>=0.24
