@@ -48,9 +48,11 @@ hand-picked `atol=1e-5, rtol=1e-2`?
 error on correct controls and use 1.5× that as the calibrated `atol`. Re-score P1's
 verdicts under the calibrated tolerances.
 
-**Headline result.** Calibrated tolerances raise kernel-bug recall from **65 %** (fixed
-field-standard) to **82 %**, an absolute **+17 to +23 percentage-point** gain depending
-on the operator family. False positives stay at zero.
+**Headline result.** On the seven buggy ops that have a paired correct control,
+calibrated tolerances raise kernel-bug recall from **73.2 %** (1,805 of 2,467 cases) to
+**82.4 %** (2,034 of 2,467), a **+9.3 percentage-point** gain. False positives on
+controls rise from 0 to **20 of 1,882** cases (+1.1 pp). All data is from one GPU
+class (RTX 3060), and the 1.5× factor was fixed in advance, not tuned on held-out runs.
 
 **Why this matters.** The "tolerance is a free parameter" framing hides the fact that
 fixed tolerances *miss bugs*. A small, measured calibration step closes most of the
@@ -70,22 +72,28 @@ inputs, which catches the most bugs?
 `single_dtype_f32`, `single_dtype_f16`, `nan_injected` values, `adversarial` values —
 each run across the full 26-op corpus.
 
-**Headline result.**
+**Headline result.** RTX 3060, 8 iterations per (strategy, op): 80 buggy and 128
+control cases per strategy.
 
-| strategy | bug recall |
-|---|---:|
-| **adversarial** | **99 %** ← wins |
-| nan_injected | 94 % |
-| boundary | 78 % |
-| default (native schema) | 71 % |
-| regular (no boundary shapes) | 64 % |
+| strategy | bug recall | control false positives |
+|---|---:|---:|
+| adversarial | 99 % (79/80) | 94 % (120/128) |
+| nan_injected | 94 % (75/80) | 73 % (93/128) |
+| **boundary** | **78 % (62/80)** | **0 % (0/128)** |
+| single_dtype_f32 | 74 % (59/80) | 0 % |
+| single_dtype_f16 | 74 % (59/80) | 2 % (3/128) |
+| default (native schema) | 71 % (57/80) | 0 % |
+| regular (no boundary shapes) | 64 % (51/80) | 0 % |
 
-Most strikingly, the `regular` strategy catches **0 %** of tail-mask bugs (e.g.
-`softmax_llm_buggy`) that `boundary` catches at 100 %.
+The `regular` strategy catches **0 %** of the two softmax tail-mask bugs, which
+`boundary` catches at 100 % and 62 %. Adversarial and NaN-injected values flag correct
+kernels too: they feed NaN/Inf inputs, the kernel passes them through, and the
+validator's NaN check fails the case even when the reference produces the same NaN.
 
-**Why this matters.** Test-input generation is not a fixed cost — it's a 35-point
-recall swing. The data argues for two trivial defaults that gpuemu already ships:
-include boundary shapes, sample with an adversarial value distribution.
+**Why this matters.** Test-input generation is not a fixed cost: it swings recall by 35
+points. The paper's recommendation is to always include boundary shapes and to gate CI
+on them, and to use adversarial values for triage until the validator stops failing
+NaN outputs that the reference also produces.
 
 ---
 
@@ -101,11 +109,13 @@ gate performance regressions without hardware?
 extract static metrics via gpuemu's artifact analyzer, pair with CUDA-event-timed
 runtime, across 5 GPU classes.
 
-**Headline result.** Structural bugs (gelu drops `0.5×`, l2norm drops `sqrt`, silu
-β-confusion) show consistent Δregs and Δperf% across all 5 architectures — e.g.
-gelu_buggy is ≈ −33 % runtime on every GPU. Semantic bugs (softmax `other=0.0` vs
-`-inf`, matmul `acc=` vs `acc+=`, attention without `1/√D`) compile to **identical
-PTX** and run in **identical time** — invisible to any static gate.
+**Headline result.** Structural bugs (gelu drops `0.5×`, matmul `acc=` vs `acc+=`,
+l2norm and rmsnorm drop `sqrt`, silu β-confusion) all change Δregs and Δinstrs, so a
+`|Δregs| ≥ 1` gate flags every one, and the static deltas are identical on all 5 GPU
+classes. Measured Δperf% does not separate them: on RTX 3060 it ranges from −2.8 % to
++3.2 % with no consistent sign (gelu_buggy: +3.2 %), inside the run-to-run noise of
+these sub-millisecond kernels. Semantic bugs (softmax `other=0.0` vs `-inf`, leaky_relu
+wrong α) compile to **byte-identical PTX**: invisible to any static gate.
 
 **Why this matters.** Static PTX gating is a *cheap, useful pre-filter* but cannot be
 the sole correctness gate. The two methodologies are complementary, not competing.

@@ -32,7 +32,7 @@ The workflow gpuemu enables for a frontier-lab kernel team:
    (`MxKxN` for matmul, `B,H,S,D` for attention) crossed with `boundary | regular |
    adversarial` value distributions, each crossed with `float16 | bfloat16 | float32`.
    Every input is FP64-oracled, every output is checked against per-op calibrated
-   tolerances (P2: +23 pp recall over the field-standard fixed `atol/rtol`).
+   tolerances (P2: +9.3 pp recall over the hand-picked fixed `atol`, for +1.1 pp false positives).
 4. Any flagged op posts a PR comment with a `gpuemu reproduce <seed>` line. The seed
    replays byte-for-byte on any machine — the lab's local box, the H100 cluster, the
    reviewer's laptop. P1 confirmed this across 5 GPU classes.
@@ -48,8 +48,8 @@ The four bug families the [problem walkthrough](../why-gpuemu/the-problem.md) en
 — tail-mask leaks, accumulator-scale bugs, missing normalisation, online-softmax
 rescale bugs — all surface in this workflow because the sweep includes the *boundary*
 shapes the field-standard one-shape oracle never tries. P3 measured this: the `regular`
-strategy (the field default) catches **0 %** of tail-mask bugs; the `adversarial`
-strategy catches **99 %** at zero precision cost on controls.
+strategy (the field default) catches **0 %** of the softmax tail-mask bugs; the
+`boundary` strategy catches them at 100 % and 62 %, with no false positives on controls.
 
 The lab gets:
 

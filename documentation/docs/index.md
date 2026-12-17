@@ -61,7 +61,8 @@ backed by four measured studies (P1–P4).
     Per-operator shape generators with boundary, regular, and adversarial value
     distributions.
 
-    *Measured: 99 % bug recall under adversarial sampling (P3).*
+    *Measured (P3): boundary shapes 78 % bug recall at 0 % false positives on controls;
+    adversarial values 99 % recall, but 94 % false positives on controls.*
 
 -   :material-scale-balance:{ .lg .middle } **fp64 reference + calibrated tolerances**
 
@@ -69,8 +70,8 @@ backed by four measured studies (P1–P4).
 
     High-precision CPU reference; per-op `atol/rtol` derived from p95-of-controls.
 
-    *Measured: 100 % illusion catch with 0 false positives across 5 GPU classes (P1);
-    +23 pp recall over fixed `atol/rtol` (P2).*
+    *Measured: 10 / 10 seeded bugs caught with 0 / 16 false positives on each of 5 GPU
+    classes (P1); recall 73.2 % → 82.4 % over fixed `atol` for +1.1 pp false positives (P2).*
 
 -   :material-chip:{ .lg .middle } **Static PTX gating**
 

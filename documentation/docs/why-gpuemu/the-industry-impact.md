@@ -74,12 +74,14 @@ those leaderboards have not been stress-tested against the bug families
 ## Why gpuemu measures rather than asserts
 
 Every default in gpuemu is anchored to a measured number from a controlled study, not a
-folkloric value. We didn't pick "adversarial values" as a default because we liked the
-name — we picked it because it scored **93% bug recall** in a seven-strategy ablation
-across 26 operators (P3, [the evidence](the-evidence.md#p3-test-input-generation)). We
-didn't pick p95-of-controls × 1.5 as the tolerance because it sounded principled — we
-measured that it raised bug recall from 65% to 82% over the field-standard
-`atol=1e-5,rtol=1e-2` (P2). We didn't claim PTX-based static gating works because
+folkloric value. A seven-strategy ablation across 26 operators (P3,
+[the evidence](the-evidence.md#p3-test-input-generation)) found that boundary shapes
+reach **78% bug recall with no false positives on controls**, while adversarial values
+reach 99% but also flag 94% of control cases, so boundary shapes are the gate and
+adversarial values are for triage. We didn't pick p95-of-controls × 1.5 as the
+tolerance because it sounded principled: we measured that it raised bug recall from
+73.2% to 82.4% over the hand-picked `atol`, for 20 new false positives in 1,882 control
+cases (P2). We didn't claim PTX-based static gating works because
 register count looked predictive — we measured that it tracks structural bugs across
 H100/A100/L40S/A10/3060 consistently but is fully blind to semantic-only bugs (P4).
 

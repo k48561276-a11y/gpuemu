@@ -215,9 +215,9 @@ td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
 <p>Each default in this validation regime is anchored to a measured study
 (see <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence">the evidence</a>).</p>
 <ul>
-  <li><strong>P1 — Correctness illusion:</strong> the gpuemu corpus oracle catches 9 / 9 LLM-style buggy kernels with 0 false positives on 15 controls, measured across RTX 3060, A10, L40S, A100 SXM4, H100 NVL.</li>
-  <li><strong>P2 — Tolerance calibration:</strong> p95-of-controls × 1.5 envelopes raise kernel-bug recall from 65 % (fixed atol/rtol) to 82 %.</li>
-  <li><strong>P3 — Test-input generation:</strong> adversarial value distribution scores 99 % bug recall vs 64 % for the field-standard regular-shape default.</li>
+  <li><strong>P1 — Correctness illusion:</strong> the seeded oracle catches 9 / 9 LLM-style buggy kernels with 0 false positives on 15 controls on one GPU, and 10 / 10 with 0 / 16 on each of RTX 3060, A10, L40S, A100 SXM4 and H100 NVL.</li>
+  <li><strong>P2 — Tolerance calibration:</strong> p95-of-controls × 1.5 envelopes raise kernel-bug recall from 73.2 % to 82.4 % on the seven paired buggy kernels, for 20 new false positives in 1,882 control cases.</li>
+  <li><strong>P3 — Test-input generation:</strong> boundary shapes reach 78 % bug recall with no control false positives; adversarial values reach 99 % but flag 94 % of control cases; regular shapes reach 64 %.</li>
   <li><strong>P4 — Static PTX gating:</strong> Δregs / Δinstrs are architecture-independent across H100 / A100 / L40S / A10 / RTX 3060 for the same compiled PTX, so the structural-bug gate is portable; semantic bugs (identical PTX) need the fp64 oracle above.</li>
 </ul>
 </div>

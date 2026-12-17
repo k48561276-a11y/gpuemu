@@ -60,7 +60,9 @@ results = client.fuzz_op_client_side(
     "flash_attention",
     run_op=lambda inputs: my_flash_attn(inputs["q"], inputs["k"], inputs["v"]),
     iterations=100,
-    value_distribution="adversarial",   # the P3 default — 99% bug recall
+    # value_distribution="adversarial" raises recall (P3: 99%) but also fails
+    # correct kernels that propagate NaN inputs (P3: 94% of control cases).
+    # Use it for triage, not as a CI gate.
 )
 
 print(f"Passed: {results.passed}/{results.total}")
@@ -96,16 +98,18 @@ small = client.minimize(seed)
 |---|---|
 | **fp64 reference oracle** | Validates kernel output against a high-precision CPU reference per dtype |
 | **Op-schema-aware fuzzing** | Boundary + regular + adversarial input distributions, per op |
-| **Calibrated tolerances** | `calibrate_tolerance()` / `get_recommended_tolerance()` — p95-of-controls × 1.5 envelope (P2: 65% → 82% recall) |
+| **Calibrated tolerances** | `calibrate_tolerance()` / `get_recommended_tolerance()` — p95-of-controls × 1.5 envelope (P2: 73.2% → 82.4% recall, +20 control false positives in 1,882 cases) |
 | **Deterministic RNG** | `SeededRng` reproduces failures byte-for-byte, identical to the Rust daemon |
 | **Framework adapters** | PyTorch, JAX, TensorFlow — `from gpuemu.frameworks.pytorch import validate_pytorch` |
 | **Static lint** | `client.lint_kernel(...)` surfaces PTX/SASS register pressure and spills |
 
 ## The research backing (P1–P4)
 
-Each default is anchored to a measured study — fp64 oracle (P1: 9/9 bugs caught, 0 false
-positives), calibrated tolerances (P2: +23 pp recall), adversarial fuzzing (P3: 99% recall),
-and PTX lint (P4). See **[The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence)**.
+Each default is anchored to a measured study: fp64 oracle (P1: 9/9 bugs caught and 0/15
+controls flagged on one GPU; 10/10 and 0/16 on five GPU classes), calibrated tolerances
+(P2: +9.3 pp recall for +1.1 pp control false positives), input generation (P3: boundary
+shapes 78% recall at 0% false positives; adversarial values 99% recall but 94% false
+positives), and PTX lint (P4). See **[The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence)**.
 
 ## Documentation
 

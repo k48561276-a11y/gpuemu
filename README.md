@@ -145,7 +145,9 @@ results = client.fuzz_op_client_side(
     "flash_attention",
     run_op=lambda inputs: my_flash_attn(inputs["q"], inputs["k"], inputs["v"]),
     iterations=100,
-    value_distribution="adversarial",  # recommended default
+    # value_distribution="adversarial" finds more bugs, but on the current
+    # validator it also fails correct kernels that pass NaN inputs through
+    # (P3: 94% of control cases). Use it for triage, not as a CI gate.
 )
 
 print(f"Passed: {results.passed}/{results.total}")
@@ -245,9 +247,9 @@ arXiv, and the kernel corpus they were measured on is public.
 | # | Study | Headline finding |
 |---|---|---|
 | **P1** ([arXiv:2606.20128](https://arxiv.org/abs/2606.20128)) | The correctness illusion in LLM-generated GPU kernels | Seeded oracle catches **9/9** LLM-style bugs on the 24-op single-GPU corpus and **10/10** on the extended 26-op cross-GPU corpus across 5 GPU classes (RTX 3060, A10, L40S, A100 SXM4, H100 NVL), with **0 false positives** on controls |
-| **P2** ([arXiv:2607.16228](https://arxiv.org/abs/2607.16228)) | Operator-aware mixed-precision tolerance calibration | A p95-of-controls × 1.5 envelope raises kernel-bug recall from **65% to 82%** over a fixed `atol/rtol`, at zero precision cost |
-| **P3** ([arXiv:2606.27396](https://arxiv.org/abs/2606.27396)) | Test-input generation for tensor programs | Seven-strategy ablation: adversarial sampling wins at **93% recall**; "regular shapes only" misses **100%** of tail-mask bugs |
-| **P4** ([arXiv:2607.02541](https://arxiv.org/abs/2607.02541)) | Static PTX metrics track structural regressions but miss semantic ones | Structural Δregs / Δinstrs predicts Δperf% across 5 GPU classes; semantic bugs compile to **identical PTX** and need the correctness oracle |
+| **P2** ([arXiv:2607.16228](https://arxiv.org/abs/2607.16228)) | Operator-aware mixed-precision tolerance calibration | A p95-of-controls × 1.5 envelope raises kernel-bug recall from **73.2% to 82.4%** (+9.3 pp) on the seven paired buggy ops, at a cost of 20 new false positives on 1,882 control cases (+1.1 pp), on one GPU class (RTX 3060) |
+| **P3** ([arXiv:2606.27396](https://arxiv.org/abs/2606.27396)) | Test-input generation for tensor programs | Seven-strategy ablation: boundary shapes reach **78% recall at 0% control false positives**; adversarial values reach **99% recall but flag 94% of control cases** (correct kernels that propagate NaN inputs trip the NaN check); "regular shapes only" catches **0%** of the two softmax tail-mask bugs |
+| **P4** ([arXiv:2607.02541](https://arxiv.org/abs/2607.02541)) | Static PTX metrics track structural regressions but miss semantic ones | Static Δregs / Δinstrs are identical across 5 GPU classes for each (correct, buggy) pair and flag every structural bug; measured Δperf% stays inside a ±5% noise band, so it does not separate them. Semantic bugs compile to **byte-identical PTX** and need the correctness oracle |
 
 The 26-op kernel corpus, with the experiment drivers and the analysis scripts behind
 each table, is at [skelf-labs/gpuemu-corpus][corpus]. The paper's raw run artefacts

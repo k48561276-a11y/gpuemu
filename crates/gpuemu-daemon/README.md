@@ -29,10 +29,10 @@ The daemon replaces that one-line check with an operator-domain–aware regime.
 
 | Component (`src/`) | Capability | Measured finding |
 |---|---|---|
-| `validator` | fp64 reference oracle — validates kernel output against a high-precision CPU reference per dtype | **P1**: 100% illusion catch on 9/9 LLM-style bugs across 5 GPU classes; 0 false positives on 15/15 controls |
-| `fuzzer` | Op-schema-aware shape generator with boundary + regular + adversarial value distributions | **P3**: 99% bug recall under adversarial values; +28 pp over the field-standard default |
-| `validator` (tolerances) | Per-op p95-of-controls × 1.5 envelope, fit per op/dtype | **P2**: +23 pp recall (65 → 82%) over a single hand-picked `atol/rtol` |
-| `artifact` | Static PTX/SASS lint — register pressure, spills, instruction counts | **P4**: structural Δregs predicts Δperf% across H100/A100/L40S/A10/3060 |
+| `validator` | fp64 reference oracle — validates kernel output against a high-precision CPU reference per dtype | **P1**: 9/9 LLM-style bugs caught and 0/15 controls flagged on one GPU; 10/10 and 0/16 on each of 5 GPU classes |
+| `fuzzer` | Op-schema-aware shape generator with boundary + regular + adversarial value distributions | **P3**: boundary shapes 78% recall at 0% control false positives; adversarial values 99% recall but 94% control false positives |
+| `validator` (tolerances) | Per-op p95-of-controls × 1.5 envelope, fit per op/dtype | **P2**: recall 73.2% → 82.4% (+9.3 pp) over the hand-picked `atol`, for +1.1 pp control false positives (RTX 3060) |
+| `artifact` | Static PTX/SASS lint — register pressure, spills, instruction counts | **P4**: Δregs/Δinstrs flag every structural bug and are identical across H100/A100/L40S/A10/3060; measured Δperf% stays in noise; semantic bugs give identical PTX |
 | `executor` | Runs reference + kernel scripts and snapshots exact inputs | Every flagged failure replays byte-for-byte from its seed |
 | `storage` | Durable failure + baseline store (sled) | Reproduce and minimise any past failure |
 | `server` | NNG/Unix-socket IPC server, parallel job execution | Drives CI fan-out from the CLI |
