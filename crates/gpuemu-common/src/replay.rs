@@ -2,7 +2,7 @@
 //!
 //! Maps a [`ValidationResult`] (with its [`ReproductionInfo`]) into a stable,
 //! self-contained JSON document that an external tool can consume as its own
-//! reproducer format — e.g. smid's `reproducer.json` — or that smid can adopt
+//! reproducer format (for example a compiler's own `reproducer.json`), or adopt
 //! directly. The seed + shape/strides/dtype/layout + base64 input snapshot is
 //! everything needed to replay a failure byte-for-byte.
 //!

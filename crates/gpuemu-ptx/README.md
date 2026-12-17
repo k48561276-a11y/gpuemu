@@ -43,7 +43,7 @@ kernels, enough to run activation and axpy-style kernels end-to-end:
 - `ld`/`st` (`.global`/`.param`) with `[reg+offset]` addressing over a flat global address space.
 - Control flow: `bra`, `@p bra`, `ret`; a per-thread instruction budget guards against infinite loops.
 
-**Roadmap** — the harder pieces smid's matmul/attention kernels need:
+**Roadmap** — the harder pieces that matmul/attention kernels need:
 
 - **WMMA `m16n8k16`** tensor-core ops (bf16/fp16 inputs, fp32 accumulate) — the load-bearing piece for matmul/attention, and the main correctness risk.
 - **Shared memory + `bar.sync`** with proper cross-thread scheduling (today threads run sequentially and `bar.sync` is a no-op — correct only for kernels without cross-thread shared-memory dependencies).

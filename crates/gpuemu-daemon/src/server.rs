@@ -1905,7 +1905,7 @@ json.dump(encode_tensor(result), sys.stdout)
     /// Smoke: the parallel RunCi branch (parallel_jobs > 1) doesn't panic and
     /// returns a coherent empty summary on an empty ops list. The full
     /// concurrent integration is exercised through the existing CI workflow on
-    /// the gpuemu-paper corpus; this test specifically gates the JoinSet +
+    /// the gpuemu-corpus ops; this test specifically gates the JoinSet +
     /// Semaphore wiring against silent regressions.
     #[tokio::test]
     async fn test_run_ci_parallel_empty_ops() {

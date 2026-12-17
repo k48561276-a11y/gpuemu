@@ -379,11 +379,11 @@ This page covers the most frequently encountered problems when using gpuemu, alo
     }
     ```
 
-    If the binary is not on your `PATH`, provide the full path:
+    If the binary is not on your `PATH`, provide its absolute path (the extension does not expand `~`):
 
     ```json
     {
-        "gpuemu.binaryPath": "/home/user/.gpuemu/bin/gpuemu"
+        "gpuemu.binaryPath": "/home/<you>/.gpuemu/bin/gpuemu"
     }
     ```
 

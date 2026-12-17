@@ -1,7 +1,7 @@
 //! PTX abstract syntax tree.
 //!
 //! A deliberately small model covering the scalar/elementwise subset a compiler
-//! like smid emits for pointwise kernels: kernel entry + params, register
+//! emits for pointwise kernels: kernel entry + params, register
 //! declarations, and a flat instruction list with labels and predication.
 //! Tensor-core (WMMA), shared-memory tiling, and warp reductions are future
 //! extensions layered on the same AST + interpreter.

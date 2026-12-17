@@ -4,7 +4,7 @@
 use gpuemu_ptx::{parse_module, Buffer, Interpreter, LaunchConfig, ParamValue};
 
 /// `out[i] = x[i] * a + a` (fma of x, a, a), guarded by `i < n`. This is the
-/// shape of nvcc/smid output for a pointwise kernel: param loads, block-linear
+/// shape of nvcc output for a pointwise kernel: param loads, block-linear
 /// index via ctaid/ntid/tid + mad, a bounds `setp`/`@p bra`, address math with
 /// `mul.wide`/`add.s64`, `ld.global`/`st.global`, and `cvta.to.global`.
 const AXPY: &str = r#"

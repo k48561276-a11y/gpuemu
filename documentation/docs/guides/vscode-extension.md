@@ -62,7 +62,7 @@ Configure the extension in your VS Code settings (`.vscode/settings.json` or the
 
 ```json
 {
-    "gpuemu.binaryPath": "/home/user/.gpuemu/bin/gpuemu",
+    "gpuemu.binaryPath": "/home/<you>/.gpuemu/bin/gpuemu",
     "gpuemu.autoStartDaemon": true,
     "gpuemu.showStatusBar": true
 }
