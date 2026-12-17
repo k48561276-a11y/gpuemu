@@ -27,13 +27,13 @@ The industry-standard correctness check for a GPU kernel is one line:
 torch.allclose(my_kernel(x), reference(x), atol=1e-5, rtol=1e-2)
 ```
 
-One shape, one dtype, one seed. In a measured 26-op corpus that oracle **accepts 9/9**
+One shape, one dtype, one seed. In a measured 26-op corpus that oracle **accepts all 10**
 LLM-style buggy kernels — tail-mask leaks, accumulator-scale bugs, missing normalisation,
 online-softmax rescale errors — as "correct". Those kernels then ship and run at scale:
 GPU-hours wasted on broken work, quality regressions that survive months of green CI.
 
 `gpuemu` replaces that one-line check with an operator-aware regime that caught
-**100%** of those bugs across 5 GPU classes with **zero** false positives on controls (P1).
+**10/10** of those bugs on each of 5 GPU classes with **0/16** false positives on controls (P1).
 
 ## Install
 

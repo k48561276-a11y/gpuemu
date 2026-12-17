@@ -19,7 +19,7 @@ extension — talk to it over IPC (NNG / Unix sockets).
 
 Every modern training and inference stack ships LLM-generated CUDA/Triton kernels, and the
 field-standard correctness oracle — `torch.allclose` on one shape — is blind to the bug
-classes those kernels routinely contain. In a measured 26-op corpus it **accepts 9/9**
+classes those kernels routinely contain. In a measured 26-op corpus it **accepts all 10**
 LLM-style buggy kernels as correct. A silently-wrong matmul or flash-attention then runs at
 scale: GPU-hours wasted on broken work, quality regressions that survive months of green CI.
 

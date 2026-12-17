@@ -17,11 +17,11 @@ regressions, and emit signed correctness reports. It's the front door to the
 ## Why
 
 The field-standard correctness check — `torch.allclose(kernel(x), ref(x), atol=1e-5, rtol=1e-2)`
-— is one shape, one dtype, one seed. In a measured 26-op corpus it **accepts 9/9** LLM-style
+— is one shape, one dtype, one seed. In a measured 26-op corpus it **accepts all 10** LLM-style
 buggy kernels (tail-mask leaks, accumulator-scale bugs, missing normalisation,
 online-softmax rescale errors) as correct. `gpuemu` replaces it with an operator-aware
-regime that caught **100%** of those bugs across 5 GPU classes with **zero** false positives
-on controls (P1). See the [project README](https://github.com/skelf-labs/gpuemu#readme)
+regime that caught **10/10** of those bugs on each of 5 GPU classes with **0/16** false
+positives on controls (P1). See the [project README](https://github.com/skelf-labs/gpuemu#readme)
 for the P1–P4 evidence.
 
 ## Install
