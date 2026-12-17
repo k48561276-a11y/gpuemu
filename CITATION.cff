@@ -1,0 +1,83 @@
+cff-version: 1.2.0
+message: "If you use gpuemu, please cite it as below. For the method and the measured results, cite the P1 preprint (preferred citation)."
+type: software
+title: "gpuemu"
+abstract: "Checks GPU kernels for silent numerical errors by fuzzing them over the operator's real shape domain and comparing their output with an fp64 CPU reference."
+authors:
+  - family-names: Sarkar
+    given-names: Dipankar
+    orcid: "https://orcid.org/0000-0001-5431-6367"
+  - name: "Skelf Labs"
+version: 0.1.0
+license:
+  - MIT
+  - Apache-2.0
+repository-code: "https://github.com/skelf-labs/gpuemu"
+keywords:
+  - GPU kernels
+  - correctness
+  - fuzzing
+  - Triton
+  - CUDA
+  - PTX
+preferred-citation:
+  type: article
+  title: "The Correctness Illusion in LLM-Generated GPU Kernels"
+  authors:
+    - family-names: Sarkar
+      given-names: Dipankar
+      orcid: "https://orcid.org/0000-0001-5431-6367"
+  year: 2026
+  identifiers:
+    - type: doi
+      value: 10.48550/arXiv.2606.20128
+  url: "https://arxiv.org/abs/2606.20128"
+references:
+  - type: article
+    title: "The Correctness Illusion in LLM-Generated GPU Kernels"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+        orcid: "https://orcid.org/0000-0001-5431-6367"
+    year: 2026
+    identifiers:
+      - type: doi
+        value: 10.48550/arXiv.2606.20128
+    url: "https://arxiv.org/abs/2606.20128"
+    notes: "P1"
+  - type: article
+    title: "Operator-Aware Mixed-Precision Tolerance Calibration for Tensor Kernels"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+        orcid: "https://orcid.org/0000-0001-5431-6367"
+    year: 2026
+    identifiers:
+      - type: doi
+        value: 10.48550/arXiv.2607.16228
+    url: "https://arxiv.org/abs/2607.16228"
+    notes: "P2"
+  - type: article
+    title: "Test-Input Generation for Tensor Programs: What Actually Finds Kernel Bugs"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+        orcid: "https://orcid.org/0000-0001-5431-6367"
+    year: 2026
+    identifiers:
+      - type: doi
+        value: 10.48550/arXiv.2606.27396
+    url: "https://arxiv.org/abs/2606.27396"
+    notes: "P3"
+  - type: article
+    title: "Static PTX Metrics Track Structural Kernel Regressions but Miss Semantic Ones"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+        orcid: "https://orcid.org/0000-0001-5431-6367"
+    year: 2026
+    identifiers:
+      - type: doi
+        value: 10.48550/arXiv.2607.02541
+    url: "https://arxiv.org/abs/2607.02541"
+    notes: "P4"
