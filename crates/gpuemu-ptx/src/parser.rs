@@ -19,6 +19,15 @@ fn is_delim(c: char) -> bool {
     matches!(c, '(' | ')' | '{' | '}' | '[' | ']' | ',' | ';' | '@' | ':')
 }
 
+/// True if only spaces or tabs precede byte `i` on its line.
+fn at_line_start(bytes: &[u8], i: usize) -> bool {
+    bytes[..i]
+        .iter()
+        .rev()
+        .take_while(|b| **b != b'\n')
+        .all(|b| *b == b' ' || *b == b'\t')
+}
+
 /// Tokenize PTX source into words and single-char delimiters, stripping `//`
 /// line comments and `/* */` block comments.
 fn tokenize(src: &str) -> Vec<String> {
@@ -55,6 +64,24 @@ fn tokenize(src: &str) -> Vec<String> {
             flush(&mut word, &mut toks);
             i += 1;
             continue;
+        }
+        // Debug-info directives (`.loc 1 9 9`, `.file 1 "kernel.py"`) are
+        // line-oriented and end without a `;`. Drop the whole line so they do
+        // not swallow the next instruction (Triton and nvcc emit them by
+        // default).
+        if c == '.' && word.is_empty() && at_line_start(bytes, i) {
+            let rest = &src[i..];
+            if rest.starts_with(".loc") || rest.starts_with(".file") {
+                let after = rest
+                    .as_bytes()
+                    .get(if rest.starts_with(".loc") { 4 } else { 5 });
+                if after.map_or(true, |b| (*b as char).is_whitespace()) {
+                    while i < n && bytes[i] as char != '\n' {
+                        i += 1;
+                    }
+                    continue;
+                }
+            }
         }
         if is_delim(c) {
             flush(&mut word, &mut toks);
@@ -271,12 +298,45 @@ fn parse_operand(cur: &mut Cursor) -> PResult<Operand> {
         .ok_or_else(|| ParseError("expected operand".into()))?;
 
     if tok == "[" {
-        // memory: `[ base(+/-off) ]`
-        let inner = cur
-            .next()
-            .ok_or_else(|| ParseError("expected address inside []".into()))?;
-        cur.expect("]")?;
-        return Ok(parse_mem(&inner));
+        // memory: `[base+off]`, also written with spaces as `[ base + off ]`
+        // (Triton's inline-asm loads). Join everything up to `]`.
+        let mut inner = String::new();
+        loop {
+            let t = cur
+                .next()
+                .ok_or_else(|| ParseError("expected `]` to close an address".into()))?;
+            if t == "]" {
+                break;
+            }
+            inner.push_str(&t);
+        }
+        if inner.is_empty() {
+            return Err(ParseError("expected address inside []".into()));
+        }
+        return Ok(parse_mem(&inner.replace("+-", "-")));
+    }
+
+    if tok == "{" {
+        // vector operand `{ %r1, %r2 }`. A one-element vector (`{ %r1 }`, as
+        // Triton emits for scalar masked loads) is the scalar itself; wider
+        // vectors are not supported yet.
+        let mut elems = Vec::new();
+        loop {
+            let t = cur
+                .next()
+                .ok_or_else(|| ParseError("expected `}` to close a vector operand".into()))?;
+            match t.as_str() {
+                "}" => break,
+                "," => continue,
+                _ => elems.push(parse_atom(&t)?),
+            }
+        }
+        return match elems.len() {
+            1 => Ok(elems.pop().unwrap()),
+            n => Err(ParseError(format!(
+                "vector operands with {n} elements are not supported"
+            ))),
+        };
     }
 
     parse_atom(&tok)
@@ -504,6 +564,60 @@ mod tests {
                 offset: 0
             }
         );
+    }
+
+    #[test]
+    fn parses_spaced_address_and_single_element_vector() {
+        // Triton's inline-asm masked load: spaces inside `[]` and a
+        // one-element `{ }` destination.
+        const SRC: &str = r#"
+            .visible .entry k(.param .u64 .ptr .global .align 1 k_param_0)
+            {
+                .reg .pred %p<2>;
+                .reg .b32 %r<3>;
+                .reg .b64 %rd<3>;
+                @%p1 ld.global.b32 { %r1 }, [ %rd1 + 8 ];
+                st.global.b32 [ %rd2 + -4 ], { %r1 };
+                ret;
+            }
+        "#;
+        let m = parse_module(SRC).unwrap();
+        let insts: Vec<_> = m.kernels[0]
+            .body
+            .iter()
+            .filter_map(|s| match s {
+                Stmt::Inst(i) => Some(i),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(insts[0].operands[0], Operand::Reg("%r1".into()));
+        assert_eq!(
+            insts[0].operands[1],
+            Operand::Mem {
+                base: "%rd1".into(),
+                offset: 8
+            }
+        );
+        assert_eq!(
+            insts[1].operands[0],
+            Operand::Mem {
+                base: "%rd2".into(),
+                offset: -4
+            }
+        );
+        assert_eq!(insts[1].operands[1], Operand::Reg("%r1".into()));
+    }
+
+    #[test]
+    fn rejects_wide_vector_operands() {
+        const SRC: &str = r#"
+            .visible .entry k(.param .u64 k_param_0)
+            {
+                ld.global.v2.b32 { %r1, %r2 }, [%rd1];
+                ret;
+            }
+        "#;
+        assert!(parse_module(SRC).is_err());
     }
 
     #[test]
