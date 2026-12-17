@@ -26,7 +26,7 @@
 #
 # Each archive holds `gpuemu` and `gpuemu-daemon` at the top level plus the
 # licenses and README. Windows is not built: the IPC layer uses Unix-domain
-# sockets and Windows support is listed as planned in the README.
+# sockets, and the README lists Windows as not supported.
 #
 # Pre-release tags (anything with a `-`, e.g. v0.2.0-rc.1) are marked as
 # pre-releases and do not move `latest` or `ci`.
