@@ -244,28 +244,33 @@ python_path = "python3"
 
 | Variable | Description |
 |----------|-------------|
-| `GPUEMU_CONFIG` | Override config file path |
 | `GPUEMU_SOCKET` | Override daemon socket path |
-| `GPUEMU_LOG_LEVEL` | Override log level |
-| `GPUEMU_NO_COLOR` | Disable colored output |
+| `GPUEMU_REQUEST_TIMEOUT_SECS` | CLI reply timeout for `gpuemu ci` / `gpuemu fuzz` (default 21600 s) |
+| `GPUEMU_CONFIG` | Planned, not read yet: override config file path |
+| `GPUEMU_LOG_LEVEL` | Planned, not read yet: override log level |
+| `GPUEMU_NO_COLOR` | Planned, not read yet: disable colored output |
+
+The authoritative list is in [CONTRACT.md](CONTRACT.md#environment-variables).
 
 ## Reference Script Protocol
 
-Reference scripts receive inputs via stdin (pickle) and return outputs via stdout (pickle):
+Reference scripts read one JSON object on stdin and write one JSON tensor on
+stdout; tensors are `{"shape", "strides", "dtype", "data": <base64>}`. The
+full format is in [CONTRACT.md](CONTRACT.md#reference-scripts). The Python
+client's helper implements it, so a reference script can be:
 
 ```python
 #!/usr/bin/env python3
-import sys
-import pickle
+import numpy as np
+from gpuemu.references.ops import run
 
-def reference(**inputs):
-    # Your implementation
-    return output
+def reference(x):
+    # Inputs arrive as numpy arrays (fp64 when oracle_fp64 is on).
+    e = np.exp(x - x.max(axis=-1, keepdims=True))
+    return e / e.sum(axis=-1, keepdims=True)
 
 if __name__ == "__main__":
-    inputs = pickle.load(sys.stdin.buffer)
-    result = reference(**inputs)
-    pickle.dump(result, sys.stdout.buffer)
+    run(reference)
 ```
 
 The daemon invokes scripts with:

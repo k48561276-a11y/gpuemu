@@ -1769,6 +1769,25 @@ mod tests {
     use super::*;
     use gpuemu_common::protocol::{serialize_response, PROTOCOL_VERSION};
 
+    /// docs/CONTRACT.md must list exactly the CLI's subcommands.
+    #[test]
+    fn contract_lists_every_cli_command() {
+        use clap::CommandFactory;
+        let contract = include_str!("../../../docs/CONTRACT.md");
+        let documented: std::collections::BTreeSet<String> = contract
+            .lines()
+            .filter_map(|l| l.strip_prefix("| `gpuemu "))
+            .filter_map(|l| l.split('`').next())
+            .map(|s| s.to_string())
+            .collect();
+        let actual: std::collections::BTreeSet<String> = Cli::command()
+            .get_subcommands()
+            .map(|c| c.get_name().to_string())
+            .filter(|n| n != "help")
+            .collect();
+        assert_eq!(documented, actual, "update docs/CONTRACT.md");
+    }
+
     #[test]
     fn test_pong_response_parsing() {
         let response = Response::Pong {

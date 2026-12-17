@@ -235,11 +235,11 @@ def reference(q, k, v, causal=False):
     return torch.matmul(attn, v)
 
 if __name__ == "__main__":
-    # gpuemu invokes this script with serialized inputs
-    import pickle
-    inputs = pickle.load(sys.stdin.buffer)
-    result = reference(**inputs)
-    pickle.dump(result, sys.stdout.buffer)
+    # gpuemu sends inputs as JSON on stdin (numpy arrays after decoding) and
+    # reads one JSON tensor from stdout; see docs/CONTRACT.md.
+    from gpuemu.references.ops import run
+    run(lambda **inputs: reference(
+        **{k: torch.from_numpy(v) for k, v in inputs.items()}).numpy())
 ```
 
 ### Daily Loop: Validate custom ops

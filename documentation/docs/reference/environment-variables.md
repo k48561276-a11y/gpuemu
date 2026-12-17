@@ -5,15 +5,24 @@ client.
 
 ---
 
+!!! warning "Not implemented yet"
+    Only `GPUEMU_SOCKET` and `GPUEMU_REQUEST_TIMEOUT_SECS` are read today.
+    `GPUEMU_CONFIG`, `GPUEMU_LOG_LEVEL`, `GPUEMU_NO_COLOR` and `RUST_LOG` are
+    documented below as planned behaviour, but nothing reads them yet: the config
+    is found by walking up from the current directory and the daemon logs at
+    `info`. The contract that matches the code is
+    [docs/CONTRACT.md](https://github.com/skelf-labs/gpuemu/blob/main/docs/CONTRACT.md).
+
 ## Summary
 
 | Variable | Purpose | Default |
 |----------|---------|---------|
-| `GPUEMU_CONFIG` | Path to `gpuemu.toml` configuration file | Auto-discovered |
+| `GPUEMU_CONFIG` | *(not read yet)* Path to `gpuemu.toml` configuration file | Auto-discovered |
 | `GPUEMU_SOCKET` | Path to daemon Unix socket | `~/.gpuemu/gpuemu.sock` |
-| `GPUEMU_LOG_LEVEL` | Daemon log verbosity level | `info` |
-| `GPUEMU_NO_COLOR` | Disable colored CLI output | *(unset)* |
-| `RUST_LOG` | Rust tracing filter for daemon internals | *(unset)* |
+| `GPUEMU_LOG_LEVEL` | *(not read yet)* Daemon log verbosity level | `info` |
+| `GPUEMU_NO_COLOR` | *(not read yet)* Disable colored CLI output | *(unset)* |
+| `RUST_LOG` | *(not read yet)* Rust tracing filter for daemon internals | *(unset)* |
+| `GPUEMU_REQUEST_TIMEOUT_SECS` | CLI reply timeout for `gpuemu ci` and `gpuemu fuzz` | `21600` (6 h) |
 
 ---
 

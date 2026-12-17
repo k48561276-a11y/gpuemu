@@ -78,18 +78,15 @@ gpuemu debug
 ```python
 # scripts/ref_my_softmax.py
 #!/usr/bin/env python3
-import sys
-import pickle
 import torch
+from gpuemu.references.ops import run  # the daemon's JSON stdin/stdout protocol
 
-def reference(**inputs):
-    x = inputs["x"]
-    return torch.softmax(x, dim=-1)
+def reference(x):
+    # x arrives as a numpy array; return a numpy array.
+    return torch.softmax(torch.from_numpy(x), dim=-1).numpy()
 
 if __name__ == "__main__":
-    inputs = pickle.load(sys.stdin.buffer)
-    result = reference(**inputs)
-    pickle.dump(result.cpu(), sys.stdout.buffer)
+    run(reference)
 ```
 
 ### 2. Add to gpuemu.toml
