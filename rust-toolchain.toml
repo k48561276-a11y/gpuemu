@@ -1,0 +1,6 @@
+# The Rust toolchain CI, release builds and contributors use. It matches the
+# `rust:1.100-bookworm` builder in the Dockerfile. Bump all three together.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
