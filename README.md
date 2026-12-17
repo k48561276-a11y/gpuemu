@@ -169,7 +169,7 @@ The first question a champion gets asked is "isn't this just
 | Triton built-in testing | Same `assert_close` semantics | No op-schema fuzz, no fp64 reference |
 | HF Kernel Hub | Distribution + ABI checks | Explicitly assumes a correctness tool upstream — that's gpuemu's slot |
 | ncu / cuobjdump / ptxas | Static PTX/SASS introspection | No lint policy, no baseline diffing, no regression gate |
-| FreeFuzz / DocTer / NablaFuzz / FuzzGPT | API-level DL framework fuzzers | API layer, not kernel; ACL TOSEM 2025 measured 6.5 % real-world bug catch |
+| FreeFuzz / DocTer / NablaFuzz / FuzzGPT | API-level DL framework fuzzers | API layer, not kernel; an ACM TOSEM 2026 study measured 6.5 % (34/517) real-world bug catch |
 
 The full walk-through, citations, and the five moat signals it surfaces live in
 [the Compared to alternatives page](https://docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to).

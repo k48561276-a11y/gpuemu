@@ -11,7 +11,7 @@ language.
 
 That gap is not because the work doesn't exist — it's because no industry-standard
 tool names it. It hides inside generalist "performance engineer" roles and surfaces
-as silent regressions weeks later. PyTorch's own measurement: [19.2 % of high-priority
+as silent regressions weeks later. A study of the PyTorch compiler found that [19.2 % of high-priority
 `torch.compile` issues are silent wrong-output bugs][pt-silent].
 
 [anth-board]: https://job-boards.greenhouse.io/anthropic

@@ -16,7 +16,7 @@ occupies** — and below is the per-tool walk-through that shows why.
 | **AMD ROCm Validation Suite** ([RVS][rvs]) | Hardware stress: temps, memory bandwidth, P2P throughput | Hardware-CI, not kernel-correctness-CI. Solves a different problem. |
 | **HF Kernel Hub** ([kernels][hfk], [kernel-builder][hfkb]) | Distribution channel + ABI compatibility checks for sharable GPU kernels | The HF kernel-requirements doc explicitly says *"Don't forget to check for numerical correctness (`torch.testing.assert_close`)."* — **the Hub assumes a correctness tool upstream**. That's gpuemu's slot. **Integration target, not competitor.** |
 | **ncu / cuobjdump / ptxas** ([cuda-binary-utilities][cbu]) | Surface PTX, SASS, register usage, spill stats | No lint policy, no baseline diffing, no built-in regression gate. ptxas spill stats aren't extensible. **No public third-party PTX linter** in active distribution. P4's static-PTX gate fills this entire layer. |
-| **FreeFuzz / DocTer / DeepREL / NablaFuzz / FuzzGPT** ([ACL TOSEM 2025][acl]) | API-level Python fuzzers for DL frameworks | Target the *framework API* layer, not the kernel layer. The 2025 ACL TOSEM benchmarking study measured the seven SOTA fuzzers in this category collectively catch **6.5 %** (34/517) of real-world bugs. Adjacent, not competitive. |
+| **FreeFuzz / DocTer / DeepREL / NablaFuzz / FuzzGPT** ([ACM TOSEM 2026][acl]) | API-level Python fuzzers for DL frameworks | Target the *framework API* layer, not the kernel layer. A 2026 ACM TOSEM benchmarking study found that seven state-of-the-art fuzzers in this category together catch **6.5 %** (34/517) of real-world bugs. Adjacent, not competitive. |
 
 [kb]: https://arxiv.org/abs/2502.10517
 [geak]: https://arxiv.org/abs/2507.23194
@@ -65,9 +65,9 @@ The same gap shows up in third-party 2025–2026 writing:
   inadequate. gpuemu generalises that internal harness into a user-facing tool.
 - **GEAK** introduces a "Benchmarking Agent" that *"runs correctness checks against
   a trusted reference"*. Same direction of travel.
-- **PyTorch** itself: [arXiv 2604.08720][arxiv-silent] measures that **19.2 % of
-  high-priority `torch.compile` issues are silent wrong-output bugs**, the
-  second-largest category after outright crashes. The field knows the oracle is
+- **PyTorch**: a study of the PyTorch compiler ([arXiv 2604.08720][arxiv-silent]) finds
+  that **19.2 % of high-priority `torch.compile` issues are wrong outputs** raised
+  without an exception, crash or warning. The field knows the oracle is
   inadequate; nothing in the public tool inventory has replaced it.
 - **Silent Data Corruption in LLM training** is now a recognized academic
   sub-field: [ACL 2025][sdc-acl] long paper, [LLM-PRISM][llm-prism] (arXiv 2604.10390),
