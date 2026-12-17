@@ -421,25 +421,12 @@ fn handle_daemon(action: DaemonAction) -> Result<()> {
             if background {
                 info!("Starting daemon in background...");
 
-                // Find the daemon binary
-                let daemon_path = std::env::current_exe()?
-                    .parent()
-                    .context("No parent directory")?
-                    .join("gpuemu-daemon");
-
-                if !daemon_path.exists() {
-                    // Try cargo target directory
-                    let alt_path = PathBuf::from("target/debug/gpuemu-daemon");
-                    if alt_path.exists() {
-                        start_daemon_background(&alt_path)?;
-                    } else {
-                        anyhow::bail!(
-                            "Daemon binary not found. Run 'cargo build' first or use 'cargo run --bin gpuemu-daemon'"
-                        );
-                    }
-                } else {
-                    start_daemon_background(&daemon_path)?;
-                }
+                let Some(daemon_path) = find_daemon_binary()? else {
+                    anyhow::bail!(
+                        "Daemon binary not found. Run 'cargo build' first or use 'cargo run --bin gpuemu-daemon'"
+                    );
+                };
+                start_daemon_background(&daemon_path)?;
 
                 // Wait a moment for daemon to start
                 std::thread::sleep(Duration::from_millis(500));
@@ -448,6 +435,10 @@ fn handle_daemon(action: DaemonAction) -> Result<()> {
                 if check_daemon_running() {
                     println!("Daemon started successfully");
                     println!("Socket: {:?}", default_socket_path());
+                    println!(
+                        "Log: {:?}",
+                        gpuemu_common::default_log_path().join("daemon.log")
+                    );
                 } else {
                     println!("Warning: Daemon may not have started correctly");
                 }
@@ -455,7 +446,27 @@ fn handle_daemon(action: DaemonAction) -> Result<()> {
                 info!("Starting daemon in foreground...");
                 println!("Starting daemon in foreground. Press Ctrl+C to stop.");
 
-                // Run daemon directly
+                if let Some(daemon_path) = find_daemon_binary()? {
+                    // Replace this process with the daemon, so Ctrl+C and
+                    // SIGTERM reach the daemon itself (it shuts down cleanly
+                    // on both) instead of only stopping this CLI.
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::process::CommandExt;
+                        let err = Command::new(&daemon_path).exec();
+                        anyhow::bail!("Failed to exec {:?}: {}", daemon_path, err);
+                    }
+                    #[cfg(not(unix))]
+                    {
+                        let status = Command::new(&daemon_path).status()?;
+                        if !status.success() {
+                            anyhow::bail!("Daemon exited with error");
+                        }
+                        return Ok(());
+                    }
+                }
+
+                // No built binary next to the CLI: run it from source with cargo.
                 let status = Command::new("cargo")
                     .args(["run", "--bin", "gpuemu-daemon"])
                     .status()?;
@@ -1720,12 +1731,34 @@ fn send_request_to(socket_path: &std::path::Path, request: Request) -> Result<Re
     deserialize_response(&response_bytes).context("Failed to deserialize response")
 }
 
-/// Start daemon in background.
+/// The `gpuemu-daemon` binary next to this CLI, or in `target/debug/` when
+/// run from a source checkout.
+fn find_daemon_binary() -> Result<Option<PathBuf>> {
+    let sibling = std::env::current_exe()?
+        .parent()
+        .context("No parent directory")?
+        .join("gpuemu-daemon");
+    if sibling.exists() {
+        return Ok(Some(sibling));
+    }
+    let alt_path = PathBuf::from("target/debug/gpuemu-daemon");
+    Ok(alt_path.exists().then_some(alt_path))
+}
+
+/// Start daemon in background, appending its output to
+/// `~/.gpuemu/logs/daemon.log` (what `gpuemu daemon logs` shows).
 fn start_daemon_background(daemon_path: &PathBuf) -> Result<()> {
+    let log_dir = gpuemu_common::default_log_path();
+    std::fs::create_dir_all(&log_dir).with_context(|| format!("Failed to create {:?}", log_dir))?;
+    let log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(log_dir.join("daemon.log"))
+        .context("Failed to open daemon log")?;
     Command::new(daemon_path)
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stdout(log.try_clone()?)
+        .stderr(log)
         .spawn()
         .context("Failed to spawn daemon")?;
     Ok(())

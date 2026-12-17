@@ -77,8 +77,10 @@ impl Executor {
 
     /// Run a reference script with the given inputs.
     ///
-    /// The script is expected to read pickled inputs from stdin and write
-    /// pickled output to stdout.
+    /// The script reads a JSON payload (`{"inputs": {name: {shape, strides,
+    /// dtype, data: base64}}, "kwargs": {...}}`) from stdin and writes one
+    /// encoded tensor (`{shape, dtype, data}`) as JSON to stdout. See
+    /// docs/CONTRACT.md.
     pub async fn run_reference(
         &self,
         script_path: &Path,

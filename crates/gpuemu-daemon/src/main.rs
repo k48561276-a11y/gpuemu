@@ -74,9 +74,12 @@ fn validate_startup(config: &GpuemuConfig) {
 #[tokio::main]
 async fn main() -> Result<()> {
     // Initialize logging
+    // Colour only on a terminal, so a log file (`gpuemu daemon start
+    // --background`) gets plain text.
     FmtSubscriber::builder()
         .with_max_level(Level::INFO)
         .with_target(false)
+        .with_ansi(std::io::IsTerminal::is_terminal(&std::io::stdout()))
         .init();
 
     info!("gpuemu-daemon v{}", gpuemu_common::VERSION);
