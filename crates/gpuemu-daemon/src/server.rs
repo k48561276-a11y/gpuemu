@@ -270,7 +270,20 @@ pub async fn run_server(socket_path: &Path, state: Arc<RwLock<ServerState>>) -> 
         .lock()
         .unwrap()
         .listen(&socket_url)
-        .with_context(|| format!("Failed to listen on {}", socket_url))?;
+        .with_context(|| {
+            let len = socket_path.as_os_str().len();
+            if len > 103 {
+                // sun_path holds 108 bytes on Linux and 104 on macOS,
+                // including the trailing NUL.
+                format!(
+                    "Failed to listen on {socket_url}: the socket path is {len} bytes, and \
+                     Unix socket paths are limited to about 107 bytes (103 on macOS). \
+                     Set GPUEMU_SOCKET to a shorter path"
+                )
+            } else {
+                format!("Failed to listen on {}", socket_url)
+            }
+        })?;
 
     info!("Server listening on {}", socket_url);
 

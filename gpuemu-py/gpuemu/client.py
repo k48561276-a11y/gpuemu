@@ -173,11 +173,14 @@ class Client:
         """Initialize the client.
 
         Args:
-            socket_path: Path to the daemon socket. Defaults to ~/.gpuemu/gpuemu.sock
+            socket_path: Path to the daemon socket. Defaults to $GPUEMU_SOCKET,
+                or ~/.gpuemu/gpuemu.sock when that is unset.
             timeout_ms: Timeout for requests in milliseconds.
         """
         if socket_path is None:
-            socket_path = os.path.expanduser("~/.gpuemu/gpuemu.sock")
+            socket_path = os.environ.get("GPUEMU_SOCKET") or os.path.expanduser(
+                "~/.gpuemu/gpuemu.sock"
+            )
 
         self.socket_path = socket_path
         self.timeout_ms = timeout_ms

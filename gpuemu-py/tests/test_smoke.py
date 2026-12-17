@@ -139,3 +139,16 @@ def test_protocol_version_constant():
 
     assert isinstance(PROTOCOL_VERSION, int)
     assert PROTOCOL_VERSION >= 1
+
+
+def test_socket_path_env_override(monkeypatch):
+    """GPUEMU_SOCKET overrides the default socket path, as the daemon does."""
+    import os
+
+    from gpuemu import Client
+
+    monkeypatch.setenv("GPUEMU_SOCKET", "/tmp/gpuemu-test.sock")
+    assert Client().socket_path == "/tmp/gpuemu-test.sock"
+    monkeypatch.setenv("GPUEMU_SOCKET", "")
+    assert Client().socket_path == os.path.expanduser("~/.gpuemu/gpuemu.sock")
+    assert Client(socket_path="/x.sock").socket_path == "/x.sock"

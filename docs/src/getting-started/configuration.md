@@ -85,7 +85,7 @@ warn_threshold = 0.1        # Warn if results differ by more than 10%
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `GPUEMU_SOCKET` | Path to daemon socket | `~/.gpuemu/daemon.sock` |
+| `GPUEMU_SOCKET` | Path to daemon socket | `~/.gpuemu/gpuemu.sock` |
 | `GPUEMU_CONFIG` | Path to config file | `./gpuemu.toml` |
 | `GPUEMU_LOG_LEVEL` | Log level (error, warn, info, debug) | `info` |
 | `GPUEMU_INSTALL_DIR` | Installation directory | `~/.gpuemu` |
