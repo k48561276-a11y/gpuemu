@@ -7,7 +7,39 @@ CLI, config and wire protocol between minor releases.
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- `gpuemu daemon start` in the foreground now execs the daemon, so Ctrl-C or
+  SIGTERM stops it. Before, only the CLI exited and the daemon kept running.
+  The background start writes the daemon's output to `~/.gpuemu/logs/daemon.log`.
+- `GPUEMU_SOCKET` is honoured by the daemon, CLI and Python client (it was
+  documented but ignored). When the socket path is too long for a Unix socket
+  (about 107 bytes, 103 on macOS) the daemon says so and suggests
+  `GPUEMU_SOCKET`.
+- PTX parser: `.loc`/`.file` debug lines no longer swallow the next
+  instruction (real Triton output ran silently wrong), and `[%rd1 + 0]`
+  addresses and single-element `{ %r1 }` vectors are accepted.
+
+### Added
+
+- `examples/cpu_softmax_bug.py`: a CPU quick start that checks its toolchain
+  and shows the fuzzer catching a softmax tail-mask bug.
+- `receipts/`: the per-op data behind the README's numbers (paper tables and
+  CPU re-runs) and `CLAIMS.md`, a ledger of every number in the docs.
+- `docs/CONTRACT.md`: the CLI/daemon contract, with a test that every CLI
+  command is in it.
+- `crates/gpuemu-ptx` example `ptx_run` and real Triton 3.9.0 PTX fixtures.
+- `rust-toolchain.toml` (Rust 1.100.1, used by CI and the release workflow),
+  `gpuemu-py/uv.lock` and `documentation/requirements-lock.txt`.
+- `CITATION.cff`.
+
+### Changed
+
+- README and docs numbers corrected against the arXiv v2 preprints (P2
+  recall 73.2% → 82.4% with +1.1 pp false positives; P3 adversarial 99% recall
+  with 94% control false positives; P4 perf deltas not portable across GPUs).
+- CI baseline docs now match the CLI (`gpuemu ci --baseline <tag>` compares
+  artifact metrics; there is no `--fail-on-regression` on `gpuemu ci`).
 
 ## [0.1.0]
 
