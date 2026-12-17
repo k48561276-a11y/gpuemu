@@ -68,7 +68,7 @@ backed by four measured studies (P1–P4).
 
     ---
 
-    High-precision CPU reference; per-op `atol/rtol` derived from p95-of-controls.
+    High-precision CPU reference; per-op/per-dtype tolerance classes, and a p95-of-controls × 1.5 fit you run on your own controls.
 
     *Measured: 10 / 10 seeded bugs caught with 0 / 16 false positives on each of 5 GPU
     classes (P1); recall 73.2 % → 82.4 % over fixed `atol` for +1.1 pp false positives (P2).*

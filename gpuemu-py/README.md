@@ -98,7 +98,7 @@ small = client.minimize(seed)
 |---|---|
 | **fp64 reference oracle** | Validates kernel output against a high-precision CPU reference per dtype |
 | **Op-schema-aware fuzzing** | Boundary + regular + adversarial input distributions, per op |
-| **Calibrated tolerances** | `calibrate_tolerance()` / `get_recommended_tolerance()` — p95-of-controls × 1.5 envelope (P2: 73.2% → 82.4% recall, +20 control false positives in 1,882 cases) |
+| **Calibrated tolerances** | `calibrate_tolerance(reference_fn, test_fn, shapes, percentile=95, safety_margin=1.5)` fits the P2 envelope from a known-good kernel (its defaults are p99 × 2.0); `get_recommended_tolerance()` is a per-dtype/framework table (P2 envelope: 73.2% → 82.4% recall, +20 control false positives in 1,882 cases) |
 | **Deterministic RNG** | `SeededRng` reproduces failures byte-for-byte, identical to the Rust daemon |
 | **Framework adapters** | PyTorch, JAX, TensorFlow — `from gpuemu.frameworks.pytorch import validate_pytorch` |
 | **Static lint** | `client.lint_kernel(...)` surfaces PTX/SASS register pressure and spills |
