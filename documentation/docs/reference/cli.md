@@ -521,7 +521,7 @@ gpuemu ci [--quick] [--baseline <TAG>] [--parallel <N>] [--format <FORMAT>] [--o
 === "GitHub Actions"
 
     ```bash
-    gpuemu ci --baseline main --fail-on-regression --format junit --output results.xml
+    gpuemu ci --baseline main --format junit --output results.xml
     ```
 
 === "GitLab CI"
@@ -550,7 +550,7 @@ Generate a comprehensive validation report.
 **Synopsis**
 
 ```bash
-gpuemu report [--format <FORMAT>] [--output <PATH>] [--since_hours <N>] [--include_lint] [--include_artifacts]
+gpuemu report [--format <FORMAT>] [--output <PATH>] [--since-hours <N>] [--include-lint] [--include-artifacts <TAG>]
 ```
 
 **Flags**
@@ -559,9 +559,9 @@ gpuemu report [--format <FORMAT>] [--output <PATH>] [--since_hours <N>] [--inclu
 |------|-------|---------|-------------|
 | `--format` | | `text` | Output format: `text`, `json`, or `junit` |
 | `--output` | `-o` | | Write the report to a file instead of stdout |
-| `--since_hours` | | | Only include results from the last N hours |
-| `--include_lint` | | | Include kernel lint results in the report |
-| `--include_artifacts` | | | Include artifact metrics in the report |
+| `--since-hours` | | | Only include results from the last N hours |
+| `--include-lint` | | | Include kernel lint results in the report |
+| `--include-artifacts <TAG>` | | | Include artifact diffs against baseline `<TAG>` |
 
 **Examples**
 
@@ -570,10 +570,10 @@ gpuemu report [--format <FORMAT>] [--output <PATH>] [--since_hours <N>] [--inclu
 gpuemu report
 
 # JSON report for the last 24 hours
-gpuemu report --format json --since_hours 24
+gpuemu report --format json --since-hours 24
 
 # Comprehensive report with lint and artifacts
-gpuemu report --include_lint --include_artifacts --output full-report.txt
+gpuemu report --include-lint --include-artifacts main --output full-report.txt
 ```
 
 ---

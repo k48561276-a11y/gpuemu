@@ -207,7 +207,7 @@ Global policy configuration.
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `fail_on_regression` | bool | `true` | Fail CI on regressions |
-| `warn_threshold` | float | `0.1` | Warning threshold (10%) |
+| `warn_threshold` | float | `0.1` | Parsed but not used yet (no effect) |
 
 ### `[ci]`
 

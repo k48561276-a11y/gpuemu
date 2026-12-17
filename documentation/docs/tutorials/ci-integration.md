@@ -182,11 +182,11 @@ gpuemu ci [OPTIONS]
 | Option | Description | Default |
 |--------|-------------|---------|
 | `--quick` | Quick mode: test only `float32` with default shapes | Off (thorough) |
-| `--baseline <tag>` | Compare results against a stored baseline tag | None |
+| `--baseline <tag>` | Diff PTX/SASS artifact metrics against a baseline stored with `gpuemu baseline <tag>`; any regression makes the run exit 1 | None |
 | `--parallel <n>` | Number of parallel validation jobs. `0` = auto-detect CPU count | `0` |
-| `--format text\|json\|junit` | Output format | `text` |
+| `--format text\|json\|junit\|sarif\|pr-comment` | Output format | `text` |
 | `--output <file>` | Write results to a file instead of stdout | stdout |
-| `--fail-on-regression` | Exit with code 1 if any metric regresses compared to `--baseline` | Off |
+| `--report-file FORMAT=PATH` | Also write this run's report in another format (repeatable) | None |
 
 === "Quick PR check"
 
@@ -203,7 +203,7 @@ gpuemu ci [OPTIONS]
 === "With baseline comparison"
 
     ```bash
-    gpuemu ci --baseline v1.2.0 --fail-on-regression --format junit --output results.xml
+    gpuemu ci --baseline v1.2.0 --format junit --output results.xml
     ```
 
 === "Parallel execution"
@@ -246,71 +246,55 @@ dtypes = ["float32"]
 
 ## Baseline Regression Detection
 
-gpuemu can compare current results against a stored baseline to detect numerical regressions.
+`gpuemu ci --baseline <tag>` compares the current PTX/SASS **artifact metrics** with a
+baseline and exits 1 if any kernel's register count, spill count or local memory grew.
+Instruction-count changes are reported but do not fail the run. (This is a static check:
+it catches structural changes, not numerical ones; see P4 on
+[The Evidence](../why-gpuemu/the-evidence.md).)
 
 ### Store a baseline
 
-After a release or at any known-good state, store a baseline:
+At a known-good state, with the daemon running:
 
 ```bash
-gpuemu ci --format json --output baseline.json
+gpuemu baseline main
 ```
 
-Commit `baseline.json` to your repository or store it as a CI artifact.
+The baseline is stored by tag in the daemon's database under `~/.gpuemu/`, not in a file.
+On CI runners, persist `~/.gpuemu` between jobs (for example with `actions/cache`) or
+store the baseline in the same job.
 
 ### Compare against the baseline
 
-On pull requests, compare the current run against the stored baseline:
-
 ```bash
-gpuemu ci --baseline baseline.json --fail-on-regression --format junit --output results.xml
+gpuemu ci --baseline main --format junit --output results.xml   # exits 1 on regression
+gpuemu diff --baseline main --fail-on-regression                 # artifacts only
 ```
 
-!!! warning "What counts as a regression?"
+!!! note "Not implemented yet"
 
-    A regression is detected when any op's maximum numerical error **increases** compared to the baseline beyond the configured tolerance. Specifically:
-
-    - If `max_error_current > max_error_baseline * (1 + regression_threshold)`, it is flagged.
-    - The default `regression_threshold` is `0.1` (10% increase).
-
-    Configure the threshold in `gpuemu.toml`:
-
-    ```toml
-    [ci]
-    regression_threshold = 0.1   # Flag if error increases by more than 10%
-    ```
+    A numerical baseline (flag an op whose maximum error grew by more than 10%) exists in
+    the daemon's wire protocol (`StoreBaseline`/`CompareBaseline`) but no CLI command uses
+    it yet, and its 10% threshold is fixed in the daemon, not configurable in
+    `gpuemu.toml`.
 
 ### GitHub Actions workflow with baseline
 
 ```yaml title=".github/workflows/gpuemu.yml (baseline section)"
-      - name: Download baseline
-        if: github.event_name == 'pull_request'
-        uses: actions/download-artifact@v4
+      - name: Restore the gpuemu store (baselines live in ~/.gpuemu)
+        uses: actions/cache@v4
         with:
-          name: gpuemu-baseline
-          path: .
-        continue-on-error: true  # First run won't have a baseline
+          path: ~/.gpuemu
+          key: gpuemu-store-${{ github.ref_name }}
+          restore-keys: gpuemu-store-
+
+      - name: Store baseline (nightly, on main)
+        if: github.event_name == 'schedule'
+        run: gpuemu baseline main
 
       - name: Run validation with baseline
         if: github.event_name == 'pull_request'
-        run: >
-          gpuemu ci
-          --quick
-          --baseline baseline.json
-          --fail-on-regression
-          --format junit
-          --output results.xml
-
-      - name: Store baseline (nightly)
-        if: github.event_name == 'schedule'
-        run: gpuemu ci --format json --output baseline.json
-
-      - name: Upload baseline artifact
-        if: github.event_name == 'schedule'
-        uses: actions/upload-artifact@v4
-        with:
-          name: gpuemu-baseline
-          path: baseline.json
+        run: gpuemu ci --quick --baseline main --format junit --output results.xml
 ```
 
 ---
@@ -325,11 +309,12 @@ gpuemu report [OPTIONS]
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--format text\|json\|junit` | Output format | `text` |
+| `--format text\|json\|junit\|sarif\|pr-comment\|html` | Output format | `text` |
 | `--output <file>` | Write report to a file instead of stdout | stdout |
-| `--since_hours <n>` | Include only results from the last N hours | All results |
-| `--include_lint` | Include artifact lint results in the report | Off |
-| `--include_artifacts` | Include artifact analysis details | Off |
+| `--since-hours <n>` | Include only results from the last N hours | All results |
+| `--include-lint` | Include artifact lint results in the report | Off |
+| `--include-artifacts <tag>` | Include artifact diffs against baseline `<tag>` | Off |
+| `--signed` | Sign an HTML report with your ed25519 key | Off |
 
 === "JUnit report for CI"
 
@@ -340,7 +325,7 @@ gpuemu report [OPTIONS]
 === "JSON report from last 24 hours"
 
     ```bash
-    gpuemu report --format json --since_hours 24 --output report.json
+    gpuemu report --format json --since-hours 24 --output report.json
     ```
 
 === "Full report with lint and artifacts"
@@ -348,8 +333,8 @@ gpuemu report [OPTIONS]
     ```bash
     gpuemu report \
       --format json \
-      --include_lint \
-      --include_artifacts \
+      --include-lint \
+      --include-artifacts main \
       --output full-report.json
     ```
 
@@ -367,7 +352,7 @@ Both `gpuemu ci` and `gpuemu report` use consistent exit codes:
 | Exit code | Meaning |
 |-----------|---------|
 | `0` | All validations passed, no regressions detected |
-| `1` | One or more validations failed, or a regression was detected (with `--fail-on-regression`) |
+| `1` | One or more validations failed, or (with `--baseline`) an artifact regression was detected |
 
 !!! tip "Using exit codes in CI"
 

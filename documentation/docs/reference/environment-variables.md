@@ -228,6 +228,6 @@ A typical CI environment might configure multiple variables together:
     export GPUEMU_NO_COLOR=1
 
     gpuemu daemon start --background
-    gpuemu ci --baseline main --fail-on-regression --format junit --output results.xml
+    gpuemu ci --baseline main --format junit --output results.xml
     gpuemu daemon stop
     ```

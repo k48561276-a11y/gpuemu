@@ -220,7 +220,7 @@ warn_threshold = 0.8
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `fail_on_regression` | `bool` | `true` | If `true`, the CLI exits with a non-zero status when a previously passing op starts failing. Useful for CI gates. |
-| `warn_threshold` | `float` | `0.8` | Fraction of tolerance consumed (0.0 to 1.0) at which a warning is emitted. For example, `0.8` means a warning fires when the error exceeds 80% of the allowed tolerance, even if the test still passes. |
+| `warn_threshold` | `float` | `0.1` | Parsed but not used yet: no code reads it, so it has no effect. |
 
 !!! note "Regression detection"
 
