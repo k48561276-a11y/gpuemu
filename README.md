@@ -29,6 +29,51 @@
 
 ---
 
+## Headline result
+
+On a 26-op kernel corpus (10 LLM-style buggy kernels, 16 correct controls), the
+standard one-shape `allclose` check passes **all 10 bugs**. gpuemu's seeded fp64 oracle
+flags **10/10 bugs and 0/16 controls on each of 5 GPU classes** (RTX 3060, A10, L40S,
+A100 SXM4, H100 NVL).
+Receipt: [`receipts/paper/p1_cross_gpu_verdicts.csv`](receipts/paper/p1_cross_gpu_verdicts.csv),
+130 rows transcribed from P1 ([arXiv:2606.20128](https://arxiv.org/abs/2606.20128)) Fig. 2.
+The raw GPU run files are not public yet, so this number cannot be re-run from here.
+
+**What a CPU reproduces today:** 4 of the 10 bugs and 10 of the 16 controls run without a
+GPU (numpy kernels, and Triton kernels on gpuemu's PTX interpreter). All 4 bugs are
+flagged and none of the 10 controls is:
+[`receipts/cpu-ptx/summary.json`](receipts/cpu-ptx/summary.json),
+[`receipts/cpu-local/summary.json`](receipts/cpu-local/summary.json). The corpus's CI
+re-runs both on every push. Every number in this README has a row in
+[CLAIMS.md](CLAIMS.md); [receipts/](receipts) explains which numbers come from the paper's
+GPU runs and which you can reproduce.
+
+## Try it on a CPU (3 commands)
+
+Needs [rustup](https://rustup.rs), [uv](https://docs.astral.sh/uv/) and Linux (tested) or macOS (not yet tested for this script). No GPU.
+
+```bash
+git clone https://github.com/skelf-labs/gpuemu && cd gpuemu
+cargo build --release -p gpuemu-daemon       # Rust 1.100.1, pinned in rust-toolchain.toml
+uv run --project gpuemu-py python examples/cpu_softmax_bug.py
+```
+
+The script checks its toolchain first, starts a private daemon, then fuzzes two numpy
+softmax kernels against the fp64 reference: a correct one, and one with a tail-mask bug
+that a one-shape check at `H=256` passes. Expected ending:
+
+```
+  correct softmax (control)  0/40 cases failed
+  tail-mask bug              11/40 cases failed
+    first failure: case seed 15793869542788817546, max |error| 0.994
+    the master seed (20261217) regenerates the same cases on any machine
+
+Result: bug caught, control clean
+```
+
+Tested from a fresh clone on an i9-12950HX (Ubuntu, 6 build jobs): the build took 66 s and
+the script 22 s. Log: [`receipts/quickstart/cpu_softmax_bug.log`](receipts/quickstart/cpu_softmax_bug.log).
+
 ## The problem: every benchmark says your kernel is "correct"
 
 The industry-standard correctness oracle for a GPU kernel is one line:
@@ -79,16 +124,16 @@ reference); only the optional artifact step needs one.
 |---|---|---|
 | **fp64 reference oracle** | Validates kernel output against an fp64-promoted CPU reference, per dtype | A real correctness signal — not "it matched on the one shape we happened to try" |
 | **Op-schema-aware fuzzing** | Per-op generator with boundary + regular + adversarial value distributions | Coverage of the partial-tile and edge cases your kernel actually breaks on |
-| **Tolerance class + calibration** | Per-op/per-dtype tolerance class (fused-op + bf16/fp16 accumulation) plus a p95-of-controls × 1.5 calibration fit | Catches real regressions without flagging normal floating-point noise |
-| **Static PTX/SASS lint** | Register pressure, spills, and instruction counts vs a baseline | A performance-regression gate on the compiled artifact |
+| **Tolerance class + calibration** | Per-op/per-dtype tolerance class (fused-op + bf16/fp16 accumulation) plus a p95-of-controls × 1.5 calibration fit that you run on your control outputs (`calibrate_p95` in Rust; `calibrate_tolerance(..., percentile=95, safety_margin=1.5)` in Python) | Catches real regressions without flagging normal floating-point noise |
+| **Static PTX/SASS lint** | Register pressure, spills, and instruction counts vs a baseline | A gate on structural changes to the compiled artifact (it does not predict runtime, and semantic bugs leave the PTX unchanged: P4) |
 | **Reproducible RNG + replay** | Bit-identical xorshift128+ in Rust and Python; exact input snapshots; a portable reproducer JSON | Every failure replays byte-for-byte from its seed, on any machine |
-| **Local CPU execution** ([`gpuemu-ptx`](crates/gpuemu-ptx)) | A functional PTX interpreter runs a kernel's emitted PTX on CPU (scalar/elementwise today; WMMA on the roadmap) | Validate without a GPU at all — no cloud round-trip for the ops it covers |
+| **Local CPU execution** ([`gpuemu-ptx`](crates/gpuemu-ptx)) | A functional PTX interpreter runs a kernel's emitted PTX on CPU (fp32 scalar/elementwise today; no shared memory, warp shuffles, fp16 or tensor cores yet) | Validate without a GPU at all — no cloud round-trip for the ops it covers |
 | **Rust-native client** ([`gpuemu-client`](crates/gpuemu-client)) | Drive fuzzing + the oracle from Rust via a `run_op` closure | Integrate from a Rust harness with no Python/torch bridge |
 
 The evaluation defaults are anchored to a measured study — see **[Research & evidence](#research--evidence)**.
-The 24/26-op kernel corpus behind those numbers lives in the
-[gpuemu research program][paper-repo]; ready-made fp64 references for the
-built-in op schemas ship in the Python client's `gpuemu.references`.
+The 26-op kernel corpus behind those numbers (P1's single-GPU run used 24 of the ops) is
+[skelf-labs/gpuemu-corpus][corpus]; ready-made fp64 references for the built-in op
+schemas ship in the Python client's `gpuemu.references`.
 
 ## What teams gain
 
@@ -109,18 +154,19 @@ the workflow prevents:
 Want to pilot the enterprise tier (private rule packs, on-prem daemon, signed reports)? See
 [Design Partners](https://docs.skelfresearch.com/gpuemu/why-gpuemu/design-partners).
 
-## Quick start
+## Install and validate your own kernel
 
 ### Install
 
 ```bash
-# CLI + daemon, prebuilt (Linux / macOS, x86_64 + arm64; checksum-verified)
+# CLI + daemon, prebuilt (Linux / macOS, x86_64 + arm64; checksum-verified).
+# Works once the first release is tagged.
 curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
 
 # ...or build them from crates.io
 cargo install gpuemu gpuemu-daemon
 
-# ...or use the container image (ghcr.io/skelf-labs/gpuemu)
+# ...or use the container image (ghcr.io/skelf-labs/gpuemu), also from the first tag
 docker run --rm ghcr.io/skelf-labs/gpuemu:latest --version
 
 # Python client
@@ -130,10 +176,12 @@ pip install gpuemu
 # build it from vscode-gpuemu/ in this repo
 ```
 
-Prebuilt binaries and container images are published from the first tagged
-GitHub release (v0.1.0) onwards; until then use `cargo install`.
+There is no tagged release yet, so `install.sh` and the container image do not work
+yet: build from source (see [Try it on a CPU](#try-it-on-a-cpu-3-commands)). The crates.io
+and PyPI 0.1.0 packages were built from an earlier tree; see
+[What doesn't work yet](#what-doesnt-work-yet).
 
-### Validate a kernel
+### Validate your own kernel
 
 ```python
 from gpuemu import Client
@@ -194,7 +242,7 @@ for case in client.get_test_batch("my_op", count=50):
 
 ## VS Code integration
 
-Validation failures appear as red squiggles with code actions:
+Not on the Marketplace yet; build it from [`vscode-gpuemu/`](vscode-gpuemu). Validation failures appear as red squiggles with code actions:
 
 - **Problems panel** — seed, dtype, shape per failure
 - **Code actions** — "Reproduce failure" or "Minimize test case"
@@ -221,20 +269,108 @@ Validation failures appear as red squiggles with code actions:
                     └─────────────────────────────┘
 ```
 
+## Repository map
+
+| Path | What it is |
+|---|---|
+| [`crates/gpuemu`](crates/gpuemu) | The `gpuemu` CLI (Rust). |
+| [`crates/gpuemu-daemon`](crates/gpuemu-daemon) | The daemon: fuzzer, fp64 validator, tolerances, PTX/SASS lint, sled storage. |
+| [`crates/gpuemu-common`](crates/gpuemu-common) | Wire protocol, config (`gpuemu.toml`), seeded RNG, socket path. |
+| [`crates/gpuemu-client`](crates/gpuemu-client) | Rust client (`run_op` closure). |
+| [`crates/gpuemu-ptx`](crates/gpuemu-ptx) | CPU PTX interpreter, with real Triton PTX fixtures and the `ptx_run` example. |
+| [`gpuemu-py`](gpuemu-py) | Python client (`pip install gpuemu`), fp64 references, framework adapters; `uv.lock`. |
+| [`examples`](examples) | `cpu_softmax_bug.py`, the CPU quick start. |
+| [`receipts`](receipts) | The data behind the README's numbers (paper tables and CPU re-runs), with `SHA256SUMS`. |
+| [`docs`](docs) | Design notes and the [CLI/daemon contract](docs/CONTRACT.md); `docs/src` is an mdBook. |
+| [`documentation`](documentation) | MkDocs source of [docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu), the canonical user docs; `requirements-lock.txt`. |
+| [`vscode-gpuemu`](vscode-gpuemu) | VS Code extension source (not on the Marketplace). |
+| [`integrations/github-action`](integrations/github-action) | Composite GitHub Action that runs `gpuemu ci` in the release image. |
+| [`templates`](templates) | CI templates written by `gpuemu init --ci github\|gitlab`. |
+| [`packaging`](packaging) | Homebrew and conda-forge recipes (placeholder checksums, not submitted). |
+| [`scripts/install.sh`](scripts/install.sh) | Installer for release archives (works once a release is tagged). |
+| [`.github/workflows`](.github/workflows) | `ci.yml` (fmt, clippy, Rust tests on Linux and macOS, Python tests against a built daemon); `release.yml` (runs on a `v*` tag). |
+| `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` | Workspace, locked dependencies, pinned Rust 1.100.1. |
+| `CLAIMS.md`, `CITATION.cff`, `CHANGELOG.md`, `RELEASING.md`, `SECURITY.md` | Claim ledger, citation, changes, release steps, vulnerability reporting. |
+
+The CLI commands, socket, storage, wire protocol, exit codes and environment variables
+are specified in [docs/CONTRACT.md](docs/CONTRACT.md); a test fails if a CLI command is
+missing from it.
+
 ## Framework support
 
 | Framework | Status | Install |
 |---|---|---|
-| PyTorch | Stable | `pip install gpuemu[torch]` |
-| JAX | Stable | `pip install gpuemu[jax]` |
-| TensorFlow | Stable | `pip install gpuemu[tensorflow]` |
-| Raw CUDA/Triton | Stable | `pip install gpuemu` |
+| PyTorch | Adapter and 22 tests exist; the tests are not run in CI | `pip install gpuemu[torch]` |
+| JAX | Adapter and 21 tests exist; the tests are not run in CI | `pip install gpuemu[jax]` |
+| TensorFlow | Adapter and 22 tests exist; the tests are not run in CI | `pip install gpuemu[tensorflow]` |
+| numpy / raw CUDA / Triton (`run_op` returns an array) | Tested in CI | `pip install gpuemu` |
 
 ## What gpuemu is NOT
 
 - **Not a cycle-accurate GPU emulator** — correctness, not timing simulation.
 - **Not a replacement for real hardware** — final benchmarks still belong on the target GPU.
 - **Not a training framework** — kernel-level oracle, not a model-level one.
+
+## What doesn't work yet
+
+**Evidence**
+
+- **The paper's raw GPU run files are not public.** They are in a private Backblaze B2
+  bucket. The paper numbers in [`receipts/paper/`](receipts/paper) are transcribed from the
+  preprints, so you can check them against the PDFs but not re-run them. P1's cross-GPU
+  run ids are not given in full in the paper.
+- **A CPU covers only part of the headline:** 4 of the 10 bugs and 10 of the 16 controls.
+  The PTX interpreter runs fp32 elementwise kernels only: no fp16/bf16, shared memory,
+  barriers, warp shuffles, tensor cores or `bfe`. The other 6 bugs and 6 controls need a GPU.
+- **Nothing was held out.** All 26 ops were used while building gpuemu and writing the
+  papers, and the bugs were seeded by the authors. P2's calibrated tolerances are fitted
+  and scored on the same corpus (the 1.5× factor was fixed in advance, not tuned). There is
+  no held-out kernel set yet.
+- **Adversarial inputs have a false-positive problem.** The validator flags any NaN in
+  the output, so correct kernels that pass NaN inputs through fail: P3 measured 94% of
+  control cases flagged. Use `value_distribution="adversarial"` for triage, not as a gate.
+  The client default is `regular`.
+- **Earlier README and docs numbers disagreed with the preprints** (adversarial recall
+  "93%", calibration "65% → 82% at zero precision cost", P4 perf "consistent across GPUs", "9/9" on the 26-op
+  corpus). They were corrected on 2026-12-17 against the arXiv v2 PDFs; see
+  [CLAIMS.md](CLAIMS.md).
+- **Calibration is not automatic.** The daemon validates with per-op/per-dtype tolerance
+  classes. P2's envelope must be fitted by you from control runs, and the Python helper
+  `calibrate_tolerance()` defaults to p99 × 2.0, not P2's p95 × 1.5.
+- **P4's static PTX gate cannot see semantic bugs**, and measured Δperf% is not portable
+  across GPUs (it swings from −50% to +122% on A100 SXM4).
+- **Layout fuzzing is nominal at the client boundary**, and the Python client proxies
+  bf16 to fp16 (P1 §6).
+
+**Product**
+
+- **No tagged release yet.** `scripts/install.sh`, the GitHub release archives, the
+  `ghcr.io/skelf-labs/gpuemu` image and the GitHub Action all depend on the first tag.
+  The image package may start out private after the first push (see
+  [RELEASING.md](RELEASING.md)).
+- **crates.io and PyPI 0.1.0 are from an earlier tree.** `gpuemu`, `gpuemu-common` and
+  `gpuemu-daemon` 0.1.0 on crates.io and `gpuemu` 0.1.0 on PyPI were published in June 2026
+  and cannot be re-uploaded. `gpuemu-client` and `gpuemu-ptx` are not on crates.io.
+- **Homebrew and conda-forge recipes** have placeholder checksums and are not submitted.
+- **VS Code extension** is not on the Marketplace.
+- **Windows is not supported** (Unix-domain socket IPC).
+- **Framework adapters are not tested in CI.** The PyTorch, JAX and TensorFlow test files
+  (65 tests) are skipped in CI.
+- **Socket path limit.** Unix socket paths are limited to about 107 bytes (103 on macOS).
+  The daemon now explains this on failure; set `GPUEMU_SOCKET` to a shorter path.
+- **Some documented settings are not read:** the environment variables `GPUEMU_CONFIG`,
+  `GPUEMU_LOG_LEVEL`, `GPUEMU_NO_COLOR` and `RUST_LOG` (see [docs/CONTRACT.md](docs/CONTRACT.md)),
+  and `[policy] warn_threshold` in `gpuemu.toml`.
+- **No numerical baseline from the CLI.** `gpuemu ci --baseline` and `gpuemu diff` compare
+  PTX/SASS artifact metrics only. The daemon's numerical baseline (flag a >10% growth in
+  max error) is reachable only over the wire protocol.
+- **`gpuemu ci`** needs a running daemon and waits up to `GPUEMU_REQUEST_TIMEOUT_SECS`
+  (default 6 h) for it; it stores only failures, so a later `gpuemu report` does not show
+  the run's pass counts (use `gpuemu ci --report-file`).
+- **Fixed on 2026-12-17:** a foreground `gpuemu daemon start` left the daemon running
+  after Ctrl-C or SIGTERM (the CLI now execs the daemon); `GPUEMU_SOCKET` was documented
+  but ignored; the PTX parser let `.loc` lines swallow the next instruction in real Triton
+  output.
 
 ---
 
@@ -265,23 +401,26 @@ Full docs: **[docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpue
 - [The Problem](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem) — what allclose misses
 - [Industry Impact](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-industry-impact) — what silent bugs cost
 - [The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence) — P1–P4 in one page
-- [Quick Start](https://docs.skelfresearch.com/gpuemu/getting-started/quickstart) — first validation in 5 minutes
+- [Quick Start](https://docs.skelfresearch.com/gpuemu/getting-started/quickstart) — first validation with your own kernel
 - [Architecture Deep Dive](https://docs.skelfresearch.com/gpuemu/concepts/architecture)
 
 ## Platform support
 
 | Platform | Status |
 |---|---|
-| Linux | Primary target |
-| macOS | Fully supported (CPU validation) |
-| Windows | Planned |
+| Linux | Primary target; CI runs on Ubuntu |
+| macOS | Supported; CI runs the Rust tests on macOS |
+| Windows | Not supported (Unix-domain socket IPC) |
 
 ## Contributing
 
 ```bash
-cargo test                    # Rust (58 tests)
-cd gpuemu-py && pytest -v     # Python (11 tests, +7 daemon-live tests)
+cargo test --all                                   # Rust
+cargo build -p gpuemu-daemon                       # the Python round-trip tests use it
+uv run --project gpuemu-py pytest gpuemu-py/tests  # Python
 ```
+
+Current test counts are in [CLAIMS.md](CLAIMS.md#tests).
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Contributing Guide](https://docs.skelfresearch.com/gpuemu/development/contributing). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
