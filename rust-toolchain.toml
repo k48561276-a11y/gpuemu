@@ -1,6 +1,8 @@
 # The Rust toolchain CI, release builds and contributors use. It matches the
 # `rust:1.100-bookworm` builder in the Dockerfile. Bump all three together.
+# Components are not listed here: CI installs clippy and rustfmt itself, and
+# listing them made rustup reinstall rustfmt over the runner's copy.
+# Contributors: `rustup component add clippy rustfmt`.
 [toolchain]
 channel = "1.100.1"
-components = ["clippy", "rustfmt"]
 profile = "minimal"
