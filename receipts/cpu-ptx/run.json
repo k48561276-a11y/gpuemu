@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "gpuemu_corpus_commit": "279b447f3c628ea683795558d1dade6c2a11f03a",
+  "hardware": {
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12950HX",
+    "gpu": "none",
+    "cores_used": "6 (taskset -c 0-5)"
+  },
+  "os": "Ubuntu 26.04.1 LTS, Linux 7.0.0-44-generic",
+  "python": "3.12.14",
+  "numpy": "2.5.5",
+  "seed": 0,
+  "iterations_per_op": 30,
+  "environment": "uv sync --locked --extra ptx --python 3.12 (uv.lock at the commit above)",
+  "run_id": "cpu-ptx",
+  "oracle": "ptx",
+  "ops": "all 26 attempted; the 10 fp32 elementwise Triton ops ran, the other 16 are listed under not_run in summary.json",
+  "dtypes": "float32 only (the PTX interpreter has no fp16)",
+  "triton": "3.9.0",
+  "ptx_target": "sm_86",
+  "TRITON_DEFAULT_FP_FUSION": "1",
+  "gpuemu_commit": "a1b1cce1132c81c3a9d8933af6f47da88f20b6ee",
+  "gpuemu_ptx_run": "cargo build --release --locked -p gpuemu-ptx --example ptx_run (Rust 1.100.1); sha256 of the binary on this machine: 9eb4c1920d62bb2528d6d3b25a956224123fe6af292aed3e8baa252f81aa5b2f",
+  "command": "GPUEMU_PTX_RUN=<gpuemu>/target/release/examples/ptx_run TRITON_DEFAULT_FP_FUSION=1 python drivers/p1_llm_kernels.py --run-id cpu-ptx --out results/cpu-ptx --corpus gpuemu_corpus/data --oracle ptx --iters 30 --seed 0 --dtypes float32"
+}

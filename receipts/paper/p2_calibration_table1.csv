@@ -1,0 +1,7 @@
+metric,current_atol,calibrated_p95x1.5
+buggy_cases_flagged,1805,2034
+buggy_cases,2467,2467
+buggy_recall_pct,73.2,82.4
+control_false_positives,0,20
+control_cases,1882,1882
+control_fp_pct,0.0,1.1

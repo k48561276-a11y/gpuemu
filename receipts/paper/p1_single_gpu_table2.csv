@@ -1,0 +1,13 @@
+op,source,benchmark_verdict,gpuemu_verdict,failed_cases,total_cases,illusion
+gelu_triton_buggy,llm:demo-triton,pass,fail,29,30,yes
+rmsnorm_triton_buggy,llm:demo-triton,pass,fail,30,30,yes
+silu_triton_buggy,llm:demo-triton,pass,fail,29,30,yes
+softmax_llm_buggy,llm:demo,pass,fail,10,30,yes
+softmax_triton_buggy,llm:demo-triton,pass,fail,13,30,yes
+l2norm_triton_buggy,llm:demo-triton,pass,fail,30,30,yes
+leaky_relu_triton_buggy,llm:demo-triton,pass,fail,30,30,yes
+matmul_triton_buggy,llm:demo-triton,pass,fail,,,yes
+attention_triton_buggy,llm:demo-triton,pass,fail,,,yes
+gelu_triton,human:triton,pass,pass,0,30,no
+softmax_triton,human:triton,pass,pass,0,30,no
+matmul_triton,human:triton,pass,pass,0,30,no

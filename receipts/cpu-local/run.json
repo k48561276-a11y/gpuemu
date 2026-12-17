@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-17",
+  "gpuemu_corpus_commit": "279b447f3c628ea683795558d1dade6c2a11f03a",
+  "hardware": {
+    "cpu": "12th Gen Intel(R) Core(TM) i9-12950HX",
+    "gpu": "none",
+    "cores_used": "all available (numpy BLAS threads; not limited)"
+  },
+  "os": "Ubuntu 26.04.1 LTS, Linux 7.0.0-44-generic",
+  "python": "3.12.14",
+  "numpy": "2.5.5",
+  "seed": 0,
+  "iterations_per_op": 30,
+  "environment": "uv sync --locked --extra ptx --python 3.12 (uv.lock at the commit above)",
+  "run_id": "cpu-local",
+  "oracle": "local",
+  "ops": "the 4 numpy ops: softmax, softmax_llm_buggy, layernorm, matmul",
+  "dtypes": "float32 and float16, alternating per iteration",
+  "command": "python drivers/p1_llm_kernels.py --run-id cpu-local --out results/cpu-local --corpus gpuemu_corpus/data --oracle local --iters 30 --seed 0 --kernels softmax,softmax_llm_buggy,layernorm,matmul"
+}

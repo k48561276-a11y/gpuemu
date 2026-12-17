@@ -1,0 +1,8 @@
+strategy,bug_cases_failed,bug_cases,bug_recall_pct,control_cases_failed,control_cases,control_fp_pct
+adversarial,79,80,99,120,128,94
+nan_injected,75,80,94,93,128,73
+boundary,62,80,78,0,128,0
+single_dtype_f32,59,80,74,0,128,0
+single_dtype_f16,59,80,74,3,128,2
+default,57,80,71,0,128,0
+regular,51,80,64,0,128,0

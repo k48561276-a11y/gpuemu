@@ -1,0 +1,174 @@
+{
+  "run_id": "cpu-ptx",
+  "driver": "p1_llm_kernels",
+  "kernels": [
+    {
+      "kernel": "elu_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    },
+    {
+      "kernel": "gelu_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    },
+    {
+      "kernel": "gelu_triton_buggy",
+      "source": "llm:demo-triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 1,
+      "failed": 29,
+      "failure_kinds": {
+        "tolerance": 29
+      },
+      "min_failing_numel": 1,
+      "min_failing_shape": [
+        1,
+        1,
+        1
+      ],
+      "gpuemu_verdict": "fail",
+      "illusion": true
+    },
+    {
+      "kernel": "leaky_relu_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    },
+    {
+      "kernel": "leaky_relu_triton_buggy",
+      "source": "llm:demo-triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 1,
+      "failed": 29,
+      "failure_kinds": {
+        "tolerance": 29
+      },
+      "min_failing_numel": 1,
+      "min_failing_shape": [
+        1,
+        1,
+        1
+      ],
+      "gpuemu_verdict": "fail",
+      "illusion": true
+    },
+    {
+      "kernel": "relu_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    },
+    {
+      "kernel": "sigmoid_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    },
+    {
+      "kernel": "silu_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    },
+    {
+      "kernel": "silu_triton_buggy",
+      "source": "llm:demo-triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 0,
+      "failed": 30,
+      "failure_kinds": {
+        "tolerance": 30
+      },
+      "min_failing_numel": 1,
+      "min_failing_shape": [
+        1,
+        1,
+        1
+      ],
+      "gpuemu_verdict": "fail",
+      "illusion": true
+    },
+    {
+      "kernel": "tanh_triton",
+      "source": "human:triton",
+      "benchmark_verdict": "pass",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "failure_kinds": {},
+      "min_failing_numel": null,
+      "min_failing_shape": null,
+      "gpuemu_verdict": "pass",
+      "illusion": false
+    }
+  ],
+  "extra_bugs_found": 3,
+  "oracle": "ptx",
+  "not_run": {
+    "attention_triton": "UnsupportedKernel: _attn_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "attention_triton_buggy": "UnsupportedKernel: _attn_buggy_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "flash_attention_triton": "UnsupportedKernel: _flash_attn_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "flash_attention_triton_buggy": "UnsupportedKernel: _flash_attn_buggy_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "l2norm_triton": "UnsupportedKernel: _l2norm_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "l2norm_triton_buggy": "UnsupportedKernel: _l2norm_buggy_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "layernorm": "UnsupportedKernel: layernorm: no @triton.jit kernel (not a Triton op)",
+    "matmul": "UnsupportedKernel: matmul: no @triton.jit kernel (not a Triton op)",
+    "matmul_triton": "RuntimeError: ptx_run failed: ptx_run: execution error: Unsupported(\"bfe.u32\")",
+    "matmul_triton_buggy": "RuntimeError: ptx_run failed: ptx_run: execution error: Unsupported(\"bfe.u32\")",
+    "rmsnorm_triton": "UnsupportedKernel: _rmsnorm_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "rmsnorm_triton_buggy": "UnsupportedKernel: _rmsnorm_buggy_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "softmax": "UnsupportedKernel: softmax: no @triton.jit kernel (not a Triton op)",
+    "softmax_llm_buggy": "UnsupportedKernel: softmax_llm_buggy: no @triton.jit kernel (not a Triton op)",
+    "softmax_triton": "UnsupportedKernel: _softmax_kernel: PTX uses shared memory, barriers, warp shuffles",
+    "softmax_triton_buggy": "UnsupportedKernel: _softmax_kernel_buggy: PTX uses shared memory, barriers, warp shuffles"
+  }
+}

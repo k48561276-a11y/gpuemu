@@ -1,0 +1,131 @@
+op,role,benchmark_verdict,gpu,arch,gpuemu_fail_rate_pct,gpuemu_verdict
+attention_triton,control,pass,RTX 3060,sm_86,0,pass
+attention_triton,control,pass,A10,sm_86,0,pass
+attention_triton,control,pass,L40S,sm_89,0,pass
+attention_triton,control,pass,A100 SXM4,sm_80,0,pass
+attention_triton,control,pass,H100 NVL,sm_90,0,pass
+attention_triton_buggy,buggy,pass,RTX 3060,sm_86,40,fail
+attention_triton_buggy,buggy,pass,A10,sm_86,33,fail
+attention_triton_buggy,buggy,pass,L40S,sm_89,33,fail
+attention_triton_buggy,buggy,pass,A100 SXM4,sm_80,40,fail
+attention_triton_buggy,buggy,pass,H100 NVL,sm_90,37,fail
+elu_triton,control,pass,RTX 3060,sm_86,0,pass
+elu_triton,control,pass,A10,sm_86,0,pass
+elu_triton,control,pass,L40S,sm_89,0,pass
+elu_triton,control,pass,A100 SXM4,sm_80,0,pass
+elu_triton,control,pass,H100 NVL,sm_90,0,pass
+flash_attention_triton,control,pass,RTX 3060,sm_86,0,pass
+flash_attention_triton,control,pass,A10,sm_86,0,pass
+flash_attention_triton,control,pass,L40S,sm_89,0,pass
+flash_attention_triton,control,pass,A100 SXM4,sm_80,0,pass
+flash_attention_triton,control,pass,H100 NVL,sm_90,0,pass
+flash_attention_triton_buggy,buggy,pass,RTX 3060,sm_86,55,fail
+flash_attention_triton_buggy,buggy,pass,A10,sm_86,33,fail
+flash_attention_triton_buggy,buggy,pass,L40S,sm_89,41,fail
+flash_attention_triton_buggy,buggy,pass,A100 SXM4,sm_80,50,fail
+flash_attention_triton_buggy,buggy,pass,H100 NVL,sm_90,50,fail
+gelu_triton,control,pass,RTX 3060,sm_86,0,pass
+gelu_triton,control,pass,A10,sm_86,0,pass
+gelu_triton,control,pass,L40S,sm_89,0,pass
+gelu_triton,control,pass,A100 SXM4,sm_80,0,pass
+gelu_triton,control,pass,H100 NVL,sm_90,0,pass
+gelu_triton_buggy,buggy,pass,RTX 3060,sm_86,100,fail
+gelu_triton_buggy,buggy,pass,A10,sm_86,100,fail
+gelu_triton_buggy,buggy,pass,L40S,sm_89,100,fail
+gelu_triton_buggy,buggy,pass,A100 SXM4,sm_80,100,fail
+gelu_triton_buggy,buggy,pass,H100 NVL,sm_90,100,fail
+l2norm_triton,control,pass,RTX 3060,sm_86,0,pass
+l2norm_triton,control,pass,A10,sm_86,0,pass
+l2norm_triton,control,pass,L40S,sm_89,0,pass
+l2norm_triton,control,pass,A100 SXM4,sm_80,0,pass
+l2norm_triton,control,pass,H100 NVL,sm_90,0,pass
+l2norm_triton_buggy,buggy,pass,RTX 3060,sm_86,100,fail
+l2norm_triton_buggy,buggy,pass,A10,sm_86,100,fail
+l2norm_triton_buggy,buggy,pass,L40S,sm_89,100,fail
+l2norm_triton_buggy,buggy,pass,A100 SXM4,sm_80,100,fail
+l2norm_triton_buggy,buggy,pass,H100 NVL,sm_90,100,fail
+layernorm,control,pass,RTX 3060,sm_86,0,pass
+layernorm,control,pass,A10,sm_86,0,pass
+layernorm,control,pass,L40S,sm_89,0,pass
+layernorm,control,pass,A100 SXM4,sm_80,0,pass
+layernorm,control,pass,H100 NVL,sm_90,0,pass
+leaky_relu_triton,control,pass,RTX 3060,sm_86,0,pass
+leaky_relu_triton,control,pass,A10,sm_86,0,pass
+leaky_relu_triton,control,pass,L40S,sm_89,0,pass
+leaky_relu_triton,control,pass,A100 SXM4,sm_80,0,pass
+leaky_relu_triton,control,pass,H100 NVL,sm_90,0,pass
+leaky_relu_triton_buggy,buggy,pass,RTX 3060,sm_86,95,fail
+leaky_relu_triton_buggy,buggy,pass,A10,sm_86,100,fail
+leaky_relu_triton_buggy,buggy,pass,L40S,sm_89,100,fail
+leaky_relu_triton_buggy,buggy,pass,A100 SXM4,sm_80,100,fail
+leaky_relu_triton_buggy,buggy,pass,H100 NVL,sm_90,100,fail
+matmul,control,pass,RTX 3060,sm_86,0,pass
+matmul,control,pass,A10,sm_86,0,pass
+matmul,control,pass,L40S,sm_89,0,pass
+matmul,control,pass,A100 SXM4,sm_80,0,pass
+matmul,control,pass,H100 NVL,sm_90,0,pass
+matmul_triton,control,pass,RTX 3060,sm_86,0,pass
+matmul_triton,control,pass,A10,sm_86,0,pass
+matmul_triton,control,pass,L40S,sm_89,0,pass
+matmul_triton,control,pass,A100 SXM4,sm_80,0,pass
+matmul_triton,control,pass,H100 NVL,sm_90,0,pass
+matmul_triton_buggy,buggy,pass,RTX 3060,sm_86,80,fail
+matmul_triton_buggy,buggy,pass,A10,sm_86,93,fail
+matmul_triton_buggy,buggy,pass,L40S,sm_89,91,fail
+matmul_triton_buggy,buggy,pass,A100 SXM4,sm_80,100,fail
+matmul_triton_buggy,buggy,pass,H100 NVL,sm_90,100,fail
+relu_triton,control,pass,RTX 3060,sm_86,0,pass
+relu_triton,control,pass,A10,sm_86,0,pass
+relu_triton,control,pass,L40S,sm_89,0,pass
+relu_triton,control,pass,A100 SXM4,sm_80,0,pass
+relu_triton,control,pass,H100 NVL,sm_90,0,pass
+rmsnorm_triton,control,pass,RTX 3060,sm_86,0,pass
+rmsnorm_triton,control,pass,A10,sm_86,0,pass
+rmsnorm_triton,control,pass,L40S,sm_89,0,pass
+rmsnorm_triton,control,pass,A100 SXM4,sm_80,0,pass
+rmsnorm_triton,control,pass,H100 NVL,sm_90,0,pass
+rmsnorm_triton_buggy,buggy,pass,RTX 3060,sm_86,100,fail
+rmsnorm_triton_buggy,buggy,pass,A10,sm_86,100,fail
+rmsnorm_triton_buggy,buggy,pass,L40S,sm_89,100,fail
+rmsnorm_triton_buggy,buggy,pass,A100 SXM4,sm_80,100,fail
+rmsnorm_triton_buggy,buggy,pass,H100 NVL,sm_90,100,fail
+sigmoid_triton,control,pass,RTX 3060,sm_86,0,pass
+sigmoid_triton,control,pass,A10,sm_86,0,pass
+sigmoid_triton,control,pass,L40S,sm_89,0,pass
+sigmoid_triton,control,pass,A100 SXM4,sm_80,0,pass
+sigmoid_triton,control,pass,H100 NVL,sm_90,0,pass
+silu_triton,control,pass,RTX 3060,sm_86,0,pass
+silu_triton,control,pass,A10,sm_86,0,pass
+silu_triton,control,pass,L40S,sm_89,0,pass
+silu_triton,control,pass,A100 SXM4,sm_80,0,pass
+silu_triton,control,pass,H100 NVL,sm_90,0,pass
+silu_triton_buggy,buggy,pass,RTX 3060,sm_86,100,fail
+silu_triton_buggy,buggy,pass,A10,sm_86,100,fail
+silu_triton_buggy,buggy,pass,L40S,sm_89,100,fail
+silu_triton_buggy,buggy,pass,A100 SXM4,sm_80,100,fail
+silu_triton_buggy,buggy,pass,H100 NVL,sm_90,100,fail
+softmax,control,pass,RTX 3060,sm_86,0,pass
+softmax,control,pass,A10,sm_86,0,pass
+softmax,control,pass,L40S,sm_89,0,pass
+softmax,control,pass,A100 SXM4,sm_80,0,pass
+softmax,control,pass,H100 NVL,sm_90,0,pass
+softmax_llm_buggy,buggy,pass,RTX 3060,sm_86,20,fail
+softmax_llm_buggy,buggy,pass,A10,sm_86,40,fail
+softmax_llm_buggy,buggy,pass,L40S,sm_89,41,fail
+softmax_llm_buggy,buggy,pass,A100 SXM4,sm_80,40,fail
+softmax_llm_buggy,buggy,pass,H100 NVL,sm_90,25,fail
+softmax_triton,control,pass,RTX 3060,sm_86,0,pass
+softmax_triton,control,pass,A10,sm_86,0,pass
+softmax_triton,control,pass,L40S,sm_89,0,pass
+softmax_triton,control,pass,A100 SXM4,sm_80,0,pass
+softmax_triton,control,pass,H100 NVL,sm_90,0,pass
+softmax_triton_buggy,buggy,pass,RTX 3060,sm_86,35,fail
+softmax_triton_buggy,buggy,pass,A10,sm_86,53,fail
+softmax_triton_buggy,buggy,pass,L40S,sm_89,50,fail
+softmax_triton_buggy,buggy,pass,A100 SXM4,sm_80,50,fail
+softmax_triton_buggy,buggy,pass,H100 NVL,sm_90,37,fail
+tanh_triton,control,pass,RTX 3060,sm_86,0,pass
+tanh_triton,control,pass,A10,sm_86,0,pass
+tanh_triton,control,pass,L40S,sm_89,0,pass
+tanh_triton,control,pass,A100 SXM4,sm_80,0,pass
+tanh_triton,control,pass,H100 NVL,sm_90,0,pass

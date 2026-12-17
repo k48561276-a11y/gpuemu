@@ -1,0 +1,10 @@
+paper,run,gpu,run_id,cited_in
+P1,single-GPU 24-op corpus (30 iters per op and dtype),RTX 3060,run-20260611-095210-889b18,arXiv:2606.20128v2 Sec. 4
+P1,cross-GPU 26-op corpus,RTX 3060,(not given in full; Fig. 1 title shows "run 2-4cba86"),arXiv:2606.20128v2 Fig. 1
+P1,cross-GPU 26-op corpus,"A10, L40S, A100 SXM4, H100 NVL",(not given),arXiv:2606.20128v2 Sec. 4.1
+P3,7 strategies x 26 ops x 8 iters,RTX 3060,run-20260611-101922-4dcac1,arXiv:2606.27396v2 Sec. 4
+P4,static PTX + timing,RTX 3060,run-20260611-142511-884321,arXiv:2607.02541v2 Table 5
+P4,static PTX + timing,A10,run-20260611-145820-13358e,arXiv:2607.02541v2 Table 5
+P4,static PTX + timing,L40S,run-20260611-144339-6247e5,arXiv:2607.02541v2 Table 5
+P4,static PTX + timing,A100 SXM4,run-20260611-144659-0378af,arXiv:2607.02541v2 Table 5
+P4,static PTX + timing,H100 NVL,run-20260611-145211-2c6308,arXiv:2607.02541v2 Table 5
