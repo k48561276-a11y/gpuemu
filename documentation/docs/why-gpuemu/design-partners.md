@@ -35,7 +35,7 @@ service vendors.
 
 ## Contact
 
-**Email:** [me@dipankar.name](mailto:me@dipankar.name)
+Open an issue at [skelf-labs/gpuemu](https://github.com/skelf-labs/gpuemu/issues/new) to start a conversation.
 
 A one-line description of what your kernels look like (CUDA / Triton / Pallas, rough
 op count, target GPU classes) is plenty for a first conversation. We do not collect

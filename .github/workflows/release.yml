@@ -61,7 +61,9 @@ jobs:
       publish: ${{ steps.v.outputs.publish }}
       prerelease: ${{ steps.v.outputs.prerelease }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
 
     - name: Check versions agree
       id: v
@@ -151,10 +153,12 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
 
     - name: Install Rust toolchain
-      uses: dtolnay/rust-toolchain@master
+      uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
       with:
         toolchain: 1.100.1  # keep in step with rust-toolchain.toml
         targets: ${{ matrix.target }}
@@ -194,7 +198,7 @@ jobs:
         tar -tzvf ${{ matrix.artifact }}
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: ${{ matrix.artifact }}
         path: ${{ matrix.artifact }}
@@ -231,12 +235,14 @@ jobs:
       contents: read
       packages: write
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
 
-    - uses: docker/setup-buildx-action@v3
+    - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
     - name: Build image
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
       with:
         context: .
         platforms: ${{ matrix.platform }}
@@ -261,7 +267,7 @@ jobs:
 
     - name: Log in to ghcr.io
       if: needs.meta.outputs.publish == 'true'
-      uses: docker/login-action@v3
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
       with:
         registry: ghcr.io
         username: ${{ github.actor }}
@@ -270,7 +276,7 @@ jobs:
     - name: Push by digest
       id: push
       if: needs.meta.outputs.publish == 'true'
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
       with:
         context: .
         platforms: ${{ matrix.platform }}
@@ -288,7 +294,7 @@ jobs:
 
     - name: Upload digest
       if: needs.meta.outputs.publish == 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: digests-${{ matrix.variant }}-${{ matrix.arch }}
         path: digests/*
@@ -304,7 +310,7 @@ jobs:
       contents: write
     steps:
     - name: Download archives
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
       with:
         path: artifacts
         pattern: gpuemu-*
@@ -328,14 +334,64 @@ jobs:
         cat SHA256SUMS.txt
 
     - name: Upload release bundle (dry-run evidence)
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       with:
         name: release-bundle
         path: artifacts/*
 
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        persist-credentials: false
+        path: src
+
+    # Release notes: the matching "## [X.Y.Z]" section of CHANGELOG.md, then
+    # the install instructions. GitHub's generated notes are appended after it.
+    - name: Release notes from CHANGELOG.md
+      if: needs.meta.outputs.publish == 'true'
+      shell: bash
+      env:
+        VERSION: ${{ needs.meta.outputs.version }}
+        TAG: ${{ needs.meta.outputs.tag }}
+      run: |
+        set -euo pipefail
+        awk -v v="$VERSION" '
+          /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found=1; next } }
+          found && /^\[[^]]+\]: / { exit }
+          found { print }
+        ' src/CHANGELOG.md > notes.md
+        if ! grep -q '[^[:space:]]' notes.md; then
+          echo "::error::CHANGELOG.md has no '## [$VERSION]' section"
+          exit 1
+        fi
+        cat >> notes.md <<EOF
+
+        ## Install
+
+        Linux / macOS (x86_64 and arm64):
+        \`\`\`bash
+        curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
+        # or pin this version:
+        curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | GPUEMU_VERSION=${TAG} sh
+        \`\`\`
+
+        Manual: download the archive for your platform, check it against
+        \`SHA256SUMS.txt\` (\`sha256sum -c SHA256SUMS.txt --ignore-missing\`),
+        then \`tar -xzf gpuemu-*.tar.gz\` and put \`gpuemu\` and \`gpuemu-daemon\`
+        on your \`PATH\`.
+
+        Container images:
+        \`\`\`bash
+        docker run --rm ghcr.io/skelf-labs/gpuemu:${TAG} --version             # lean, amd64 + arm64
+        docker run --rm ghcr.io/skelf-labs/gpuemu:${TAG}-with-torch --version  # with PyTorch (CPU) + Triton, amd64
+        \`\`\`
+
+        Windows binaries are not provided yet.
+        EOF
+        cat notes.md
+
     - name: Create GitHub Release
       if: needs.meta.outputs.publish == 'true'
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
       with:
         tag_name: ${{ needs.meta.outputs.tag }}
         name: gpuemu ${{ needs.meta.outputs.tag }}
@@ -345,30 +401,8 @@ jobs:
         files: |
           artifacts/gpuemu-*
           artifacts/SHA256SUMS.txt
-        body: |
-          ## Install
-
-          Linux / macOS (x86_64 and arm64):
-          ```bash
-          curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | sh
-          # or pin this version:
-          curl -fsSL https://raw.githubusercontent.com/skelf-labs/gpuemu/main/scripts/install.sh | GPUEMU_VERSION=${{ needs.meta.outputs.tag }} sh
-          ```
-
-          Manual: download the archive for your platform, check it against
-          `SHA256SUMS.txt` (`sha256sum -c SHA256SUMS.txt --ignore-missing`),
-          then `tar -xzf gpuemu-*.tar.gz` and put `gpuemu` and `gpuemu-daemon`
-          on your `PATH`.
-
-          Container images:
-          ```bash
-          docker run --rm ghcr.io/skelf-labs/gpuemu:${{ needs.meta.outputs.tag }} --version             # lean, amd64 + arm64
-          docker run --rm ghcr.io/skelf-labs/gpuemu:${{ needs.meta.outputs.tag }}-with-torch --version  # with PyTorch (CPU) + Triton, amd64
-          ```
-
-          Windows binaries are not provided yet.
-
-          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${{ needs.meta.outputs.tag }}/CHANGELOG.md) for what is in this release.
+        body_path: notes.md
+        generate_release_notes: true
 
   # ---------------------------------------------------------------------------
   # Attach tags to the pushed image digests (publish mode only).
@@ -382,15 +416,15 @@ jobs:
       packages: write
     steps:
     - name: Download digests
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
       with:
         path: digests
         pattern: digests-*
 
-    - uses: docker/setup-buildx-action@v3
+    - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
     - name: Log in to ghcr.io
-      uses: docker/login-action@v3
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
       with:
         registry: ghcr.io
         username: ${{ github.actor }}

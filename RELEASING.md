@@ -41,7 +41,9 @@ or `GPUEMU_VERSION=vX.Y.Z`.
    and check, uploads the archives and `SHA256SUMS.txt` as the
    `release-bundle` artifact, and publishes nothing. The `images` job is skipped.
 3. Read `CHANGELOG.md` and move anything still under `[Unreleased]` into the
-   new version's section.
+   new version's section. That `## [X.Y.Z]` section becomes the GitHub Release
+   notes (followed by the install instructions and GitHub's generated
+   contributor list), so write it for users.
 
 ## Cut the release
 
