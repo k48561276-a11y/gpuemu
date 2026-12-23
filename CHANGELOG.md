@@ -9,6 +9,9 @@ CLI, config and wire protocol between minor releases.
 
 ### Fixed
 
+- The quick-start receipt `receipts/quickstart/cpu_softmax_bug.log` cited by the
+  README and CLAIMS.md is now committed (`.gitignore` excluded `*.log`, so the link
+  was a 404). Rerun on 0d332c0: same counts; build 46 s and script 19 s.
 - `gpuemu daemon start` in the foreground now execs the daemon, so Ctrl-C or
   SIGTERM stops it. Before, only the CLI exited and the daemon kept running.
   The background start writes the daemon's output to `~/.gpuemu/logs/daemon.log`.

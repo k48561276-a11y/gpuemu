@@ -91,6 +91,8 @@ Thumbs.db
 # Logs and databases
 # =============================================================================
 *.log
+# Receipt logs are evidence cited by README.md and CLAIMS.md; keep them.
+!receipts/**/*.log
 *.sqlite3
 *.db
 

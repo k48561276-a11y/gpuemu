@@ -12,6 +12,7 @@ copies match.
 | [`paper/`](paper) | Transcribed from the arXiv v2 preprints (P1 Fig. 2 and Table 2, P2 Table 1, P3 Tables 2 and 3, P4 Tables 2 to 5). The raw run files are in a private Backblaze B2 bucket and are **not public**. | RTX 3060, A10, L40S, A100 SXM4, H100 NVL | No: needs the GPUs, and the raw files are not public yet. |
 | [`cpu-local/`](cpu-local) | Run on 2026-12-17 with gpuemu-corpus's local oracle (numpy kernels, fp64 reference). | CPU (i9-12950HX) | Yes. |
 | [`cpu-ptx/`](cpu-ptx) | Run on 2026-12-17: Triton compiles the corpus kernels to `sm_86` PTX and gpuemu's PTX interpreter (`crates/gpuemu-ptx`) runs them on the CPU. | CPU (i9-12950HX) | Yes. |
+| [`quickstart/`](quickstart) | Run on 2026-12-23: `examples/cpu_softmax_bug.py` (the README's "Try it on a CPU") from a fresh clone, with build and run times. | CPU (i9-12950HX) | Yes. |
 
 ## The headline, file by file
 

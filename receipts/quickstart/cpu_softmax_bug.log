@@ -1,0 +1,40 @@
+# gpuemu quick start receipt: examples/cpu_softmax_bug.py on a CPU
+# date:     2026-12-23
+# commit:   0d332c0 (fresh clone of https://github.com/skelf-labs/gpuemu)
+# hardware: 12th Gen Intel Core i9-12950HX, 24 threads, no GPU; Ubuntu 26.04.1 LTS, Linux 7.0
+# tools:    cargo 1.100.1 (from rust-toolchain.toml), uv 0.12.5, CPython 3.13.15 (chosen by uv)
+# paths below are shortened to <clone>
+
+$ git clone https://github.com/skelf-labs/gpuemu && cd gpuemu
+$ time cargo build --release -j 6 -p gpuemu-daemon
+    Finished `release` profile [optimized] target(s) in 45.76s
+real	0m45.783s
+user	1m50.950s
+sys	0m9.406s
+
+$ time uv run --project gpuemu-py python examples/cpu_softmax_bug.py
+Using CPython 3.13.15
+Creating virtual environment at: gpuemu-py/.venv
+Installed 6 packages in 15ms
+[check] python                       ok   3.13.15
+[check] gpuemu, numpy, pynng         ok   gpuemu 0.1.0
+[check] gpuemu-daemon binary         ok   <clone>/target/release/gpuemu-daemon
+[check] python3 for references       ok   <clone>/gpuemu-py/.venv/bin/python3
+[check] daemon answers ping          ok   v0.1.0
+[check] protocol version             ok   daemon 1, client 1
+
+Fuzzing `softmax`: 40 seeded cases per kernel, fp64 reference, H in {3, 256, 1025}
+
+  correct softmax (control)  0/40 cases failed
+  tail-mask bug              11/40 cases failed
+    first failure: case seed 15793869542788817546, max |error| 0.994
+    the master seed (20261217) regenerates the same cases on any machine
+
+Result: bug caught, control clean
+
+real	0m18.713s
+user	2m40.513s
+sys	0m1.979s
+
+# Same counts, seed and max error with Python 3.11.16
+# (uv run --python 3.11 --project gpuemu-py python examples/cpu_softmax_bug.py, real 0m18.950s).

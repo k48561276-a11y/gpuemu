@@ -71,8 +71,8 @@ that a one-shape check at `H=256` passes. Expected ending:
 Result: bug caught, control clean
 ```
 
-Tested from a fresh clone on an i9-12950HX (Ubuntu, 6 build jobs): the build took 66 s and
-the script 22 s. Log: [`receipts/quickstart/cpu_softmax_bug.log`](receipts/quickstart/cpu_softmax_bug.log).
+Tested from a fresh clone on an i9-12950HX (Ubuntu, 6 build jobs, Rust 1.100.1): the build took
+46 s and the script 19 s. Log: [`receipts/quickstart/cpu_softmax_bug.log`](receipts/quickstart/cpu_softmax_bug.log).
 
 ## The problem: every benchmark says your kernel is "correct"
 
