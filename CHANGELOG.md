@@ -7,52 +7,10 @@ CLI, config and wire protocol between minor releases.
 
 ## [Unreleased]
 
-### Fixed
+## [0.1.0] - 2026-12-24
 
-- The quick-start receipt `receipts/quickstart/cpu_softmax_bug.log` cited by the
-  README and CLAIMS.md is now committed (`.gitignore` excluded `*.log`, so the link
-  was a 404). Rerun on 0d332c0: same counts; build 46 s and script 19 s.
-- `gpuemu daemon start` in the foreground now execs the daemon, so Ctrl-C or
-  SIGTERM stops it. Before, only the CLI exited and the daemon kept running.
-  The background start writes the daemon's output to `~/.gpuemu/logs/daemon.log`.
-- `GPUEMU_SOCKET` is honoured by the daemon, CLI and Python client (it was
-  documented but ignored). When the socket path is too long for a Unix socket
-  (about 107 bytes, 103 on macOS) the daemon says so and suggests
-  `GPUEMU_SOCKET`.
-- PTX parser: `.loc`/`.file` debug lines no longer swallow the next
-  instruction (real Triton output ran silently wrong), and `[%rd1 + 0]`
-  addresses and single-element `{ %r1 }` vectors are accepted.
-
-### Added
-
-- pytest plugin in the Python package (`gpuemu.pytest_plugin`, registered as a
-  `pytest11` entry point): a `gpuemu` fixture whose `assert_kernel_ok(op, run_op)`
-  fuzzes an op through the daemon and fails with the master seed and each failing
-  case's seed, dtype, shape and layout; a `gpuemu_client` fixture that skips when no
-  daemon answers; `--gpuemu-seed`, `--gpuemu-iterations` and `--gpuemu-socket`; and a
-  tutorial, `documentation/docs/tutorials/pytest-plugin.md` (#43).
-- `examples/cpu_softmax_bug.py`: a CPU quick start that checks its toolchain
-  and shows the fuzzer catching a softmax tail-mask bug.
-- `receipts/`: the per-op data behind the README's numbers (paper tables and
-  CPU re-runs) and `CLAIMS.md`, a ledger of every number in the docs.
-- `docs/CONTRACT.md`: the CLI/daemon contract, with a test that every CLI
-  command is in it.
-- `crates/gpuemu-ptx` example `ptx_run` and real Triton 3.9.0 PTX fixtures.
-- `rust-toolchain.toml` (Rust 1.100.1, used by CI and the release workflow),
-  `gpuemu-py/uv.lock` and `documentation/requirements-lock.txt`.
-- `CITATION.cff`.
-
-### Changed
-
-- README and docs numbers corrected against the arXiv v2 preprints (P2
-  recall 73.2% → 82.4% with +1.1 pp false positives; P3 adversarial 99% recall
-  with 94% control false positives; P4 perf deltas not portable across GPUs).
-- CI baseline docs now match the CLI (`gpuemu ci --baseline <tag>` compares
-  artifact metrics; there is no `--fail-on-regression` on `gpuemu ci`).
-
-## [0.1.0]
-
-The first tagged release. Its date is the date of the `v0.1.0` tag.
+The first tagged release on GitHub. The binaries, archives and container images
+attached to it are built from this tag.
 
 ### Added
 
@@ -97,6 +55,55 @@ The first tagged release. Its date is the date of the `v0.1.0` tag.
   `v0.1.0-with-torch` and `ci`: with PyTorch 2.4.0 CPU + Triton, amd64).
   Homebrew and conda-forge recipes are in `packaging/` with placeholder
   checksums. They have not been submitted.
+- pytest plugin in the Python package (`gpuemu.pytest_plugin`, registered as a
+  `pytest11` entry point): a `gpuemu` fixture whose `assert_kernel_ok(op, run_op)`
+  fuzzes an op through the daemon and fails with the master seed and each failing
+  case's seed, dtype, shape and layout; a `gpuemu_client` fixture that skips when no
+  daemon answers; `--gpuemu-seed`, `--gpuemu-iterations` and `--gpuemu-socket`; and a
+  tutorial, `documentation/docs/tutorials/pytest-plugin.md` (#43).
+- `examples/cpu_softmax_bug.py`: a CPU quick start that checks its toolchain
+  and shows the fuzzer catching a softmax tail-mask bug.
+- `receipts/`: the per-op data behind the README's numbers (paper tables and
+  CPU re-runs) and `CLAIMS.md`, a ledger of every number in the docs.
+- `docs/CONTRACT.md`: the CLI/daemon contract, with a test that every CLI
+  command is in it.
+- `crates/gpuemu-ptx` example `ptx_run` and real Triton 3.9.0 PTX fixtures.
+- `rust-toolchain.toml` (Rust 1.100.1, used by CI and the release workflow),
+  `gpuemu-py/uv.lock` and `documentation/requirements-lock.txt`.
+- `CITATION.cff`.
+
+### Changed
+
+- README and docs numbers corrected against the arXiv v2 preprints (P2
+  recall 73.2% → 82.4% with +1.1 pp false positives; P3 adversarial 99% recall
+  with 94% control false positives; P4 perf deltas not portable across GPUs).
+- CI baseline docs now match the CLI (`gpuemu ci --baseline <tag>` compares
+  artifact metrics; there is no `--fail-on-regression` on `gpuemu ci`).
+
+### Fixed
+
+Relative to the earlier 0.1.0 packages on crates.io and PyPI (see Known
+limitations):
+
+- The quick-start receipt `receipts/quickstart/cpu_softmax_bug.log` cited by the
+  README and CLAIMS.md is now committed (`.gitignore` excluded `*.log`, so the link
+  was a 404). Rerun on 0d332c0: same counts; build 46 s and script 19 s.
+- `gpuemu daemon start` in the foreground now execs the daemon, so Ctrl-C or
+  SIGTERM stops it. Before, only the CLI exited and the daemon kept running.
+  The background start writes the daemon's output to `~/.gpuemu/logs/daemon.log`.
+- `GPUEMU_SOCKET` is honoured by the daemon, CLI and Python client (it was
+  documented but ignored). When the socket path is too long for a Unix socket
+  (about 107 bytes, 103 on macOS) the daemon says so and suggests
+  `GPUEMU_SOCKET`.
+- PTX parser: `.loc`/`.file` debug lines no longer swallow the next
+  instruction (real Triton output ran silently wrong), and `[%rd1 + 0]`
+  addresses and single-element `{ %r1 }` vectors are accepted.
+
+### Security
+
+- `vscode-gpuemu` lockfile: `@azure/msal-node`, `brace-expansion`, `linkify-it`,
+  `qs`, `cross-spawn` (GHSA-ghv9-86vm-4v8m), `form-data`, `js-yaml`, `undici`,
+  `tmp` and `uuid` updated to patched versions (#35, #36, #38, #39, #40, #50).
 
 ### Known limitations
 
