@@ -111,6 +111,7 @@ nav:
       - JAX Validation: tutorials/jax-validation.md
       - TensorFlow Validation: tutorials/tensorflow-validation.md
       - CI Integration: tutorials/ci-integration.md
+      - pytest Plugin: tutorials/pytest-plugin.md
   - Reference:
       - CLI Commands: reference/cli.md
       - Config Schema: reference/config-schema.md

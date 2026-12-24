@@ -72,6 +72,21 @@ A failure reports the **seed, dtype, shape, and a base64 snapshot** of the faili
 re-run it byte-for-byte from any machine, with or without a GPU. The client's `SeededRng` is
 bit-identical to the Rust daemon, so reproduction is exact across languages.
 
+## In pytest
+
+The package includes a pytest plugin (loaded automatically; disable with `-p no:gpuemu`).
+Use the `gpuemu` fixture in the tests you already have:
+
+```python
+def test_my_kernel(gpuemu):
+    gpuemu.assert_kernel_ok("softmax", run_op=lambda inputs: my_softmax(inputs["input"]))
+```
+
+A failure names the master seed and each failing case's seed, dtype, shape and layout;
+`pytest --gpuemu-seed <seed>` replays it. With no daemon running, the test is skipped with
+the reason. Options: `--gpuemu-seed`, `--gpuemu-iterations`, `--gpuemu-socket`
+([tutorial](https://github.com/skelf-labs/gpuemu/blob/main/documentation/docs/tutorials/pytest-plugin.md)).
+
 ## Execution modes
 
 ```python

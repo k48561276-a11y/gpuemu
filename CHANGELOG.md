@@ -25,6 +25,12 @@ CLI, config and wire protocol between minor releases.
 
 ### Added
 
+- pytest plugin in the Python package (`gpuemu.pytest_plugin`, registered as a
+  `pytest11` entry point): a `gpuemu` fixture whose `assert_kernel_ok(op, run_op)`
+  fuzzes an op through the daemon and fails with the master seed and each failing
+  case's seed, dtype, shape and layout; a `gpuemu_client` fixture that skips when no
+  daemon answers; `--gpuemu-seed`, `--gpuemu-iterations` and `--gpuemu-socket`; and a
+  tutorial, `documentation/docs/tutorials/pytest-plugin.md` (#43).
 - `examples/cpu_softmax_bug.py`: a CPU quick start that checks its toolchain
   and shows the fuzzer catching a softmax tail-mask bug.
 - `receipts/`: the per-op data behind the README's numbers (paper tables and

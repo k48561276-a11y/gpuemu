@@ -46,6 +46,10 @@ all = [
     "gpuemu[torch,jax,tensorflow]",
 ]
 
+[project.entry-points.pytest11]
+# The pytest plugin (fixtures gpuemu and gpuemu_client, --gpuemu-* options).
+gpuemu = "gpuemu.pytest_plugin"
+
 [project.urls]
 Homepage = "https://docs.skelfresearch.com/gpuemu"
 Documentation = "https://docs.skelfresearch.com/gpuemu"
