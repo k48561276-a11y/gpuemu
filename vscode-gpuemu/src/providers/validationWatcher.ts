@@ -43,7 +43,7 @@ export class ValidationWatcher implements vscode.Disposable {
                     3000,
                 );
                 try {
-                    const output = await this.runner.runTests(true);
+                    await this.runner.runTests(true);
                     await this.diagnostics.refresh();
                     vscode.window.setStatusBarMessage(
                         `$(check) gpuemu: ${opName} validated`,
@@ -61,7 +61,7 @@ export class ValidationWatcher implements vscode.Disposable {
         // CUDA kernel source files
         if (filePath.endsWith('.cu') || filePath.endsWith('.cuh')) {
             try {
-                const output = await this.runner.exec(['lint', filePath]);
+                await this.runner.exec(['lint', filePath]);
                 vscode.window.setStatusBarMessage(
                     `$(check) gpuemu: kernel linted`,
                     3000,

@@ -9,6 +9,7 @@ CLI, config and wire protocol between minor releases.
 
 ### Fixed
 
+- vscode-gpuemu: working ESLint flat config; eslint 9+/typescript-eslint 8 (#96)
 - The quick-start receipt `receipts/quickstart/cpu_softmax_bug.log` cited by the
   README and CLAIMS.md is now committed (`.gitignore` excluded `*.log`, so the link
   was a 404). Rerun on 0d332c0: same counts; build 46 s and script 19 s.
