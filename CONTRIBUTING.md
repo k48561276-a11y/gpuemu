@@ -26,6 +26,22 @@ cargo build -p gpuemu-daemon          # for the live round-trip tests
 pytest gpuemu-py/tests/
 ```
 
+### Rust dependency policy
+
+Install cargo-deny with `cargo install --locked cargo-deny`. Run the same check as
+the pull request and weekly jobs from the workspace root:
+
+```bash
+cargo deny --locked --all-features check -W unmaintained
+```
+
+This checks the locked graph against RustSec, the licence list and the crates.io
+source policy in `deny.toml`. Duplicate versions and unmaintained crates warn.
+The current warnings include instant and fxhash via sled, and chrono. Replacing
+these crates requires dependency migrations. A plain `cargo deny check` is
+stricter on unmaintained crates. Review the documented exceptions when changing dependencies,
+the storage format or the Rust toolchain.
+
 ## Pull requests
 
 - Open the PR against `main` and keep it to one logical change.
