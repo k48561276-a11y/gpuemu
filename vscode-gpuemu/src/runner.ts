@@ -173,7 +173,7 @@ export class GpuemuRunner {
                 const opName = match[2];
                 const rest = match[3];
 
-                let message = rest;
+                const message = rest;
                 let kind: string | undefined;
                 let dtype: string | undefined;
                 let shape: number[] | undefined;

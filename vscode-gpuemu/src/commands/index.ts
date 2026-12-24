@@ -107,7 +107,7 @@ export function registerCommands(
     context.subscriptions.push(
         vscode.commands.registerCommand('gpuemu.fuzz', async (options?: { op?: string; iterations?: number }) => {
             let iterations = options?.iterations?.toString();
-            let opName = options?.op;
+            const opName = options?.op;
 
             if (!iterations) {
                 iterations = await vscode.window.showInputBox({

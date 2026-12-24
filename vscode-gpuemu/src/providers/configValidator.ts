@@ -37,8 +37,6 @@ export class ConfigValidator implements vscode.Disposable {
             'uint8', 'uint16', 'uint32', 'uint64', 'bool',
         ]);
 
-        const validLayouts = new Set(['contiguous', 'strided', 'transposed']);
-
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
             const trimmed = line.trim();
@@ -98,15 +96,6 @@ export class ConfigValidator implements vscode.Disposable {
                     currentKernel.source = sourceMatch[1];
                 }
             }
-        }
-
-        // Check for cross-referenced file existence
-        const workspaceFolders = vscode.workspace.workspaceFolders;
-        if (workspaceFolders && workspaceFolders.length > 0) {
-            const workspaceRoot = workspaceFolders[0].uri.fsPath;
-
-            // Validate op reference scripts exist
-            // (This is done as a best-effort check; the daemon does a full check at startup)
         }
 
         return diagnostics;

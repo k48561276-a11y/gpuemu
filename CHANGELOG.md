@@ -7,6 +7,10 @@ CLI, config and wire protocol between minor releases.
 
 ## [Unreleased]
 
+### Fixed
+
+- vscode-gpuemu: working ESLint flat config; eslint 9+/typescript-eslint 8 (#96)
+
 ## [0.1.0] - 2026-12-24
 
 The first tagged release on GitHub. The binaries, archives and container images

@@ -21,7 +21,6 @@ export class GpuemuCodeActionProvider implements vscode.CodeActionProvider {
         document: vscode.TextDocument,
         range: vscode.Range | vscode.Selection,
         context: vscode.CodeActionContext,
-        _token: vscode.CancellationToken,
     ): Promise<vscode.CodeAction[]> {
         const actions: vscode.CodeAction[] = [];
 
