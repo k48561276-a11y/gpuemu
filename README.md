@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://github.com/skelf-labs/gpuemu/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/skelf-labs/gpuemu/ci.yml?branch=main&style=flat-square&logo=github" alt="CI"></a>
   <a href="https://crates.io/crates/gpuemu"><img src="https://img.shields.io/crates/v/gpuemu?style=flat-square&logo=rust&color=orange" alt="Crates.io"></a>
+  <a href="https://github.com/skelf-labs/gpuemu/releases/latest"><img src="https://img.shields.io/github/v/release/skelf-labs/gpuemu?style=flat-square&logo=github" alt="Latest release"></a>
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/v/gpuemu?style=flat-square&logo=python&logoColor=white" alt="PyPI"></a>
   <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square" alt="License: MIT OR Apache-2.0"></a>
 </p>
