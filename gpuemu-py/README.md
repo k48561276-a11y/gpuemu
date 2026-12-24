@@ -8,7 +8,7 @@
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/v/gpuemu?style=flat-square&logo=python&logoColor=white" alt="PyPI"></a>
   <a href="https://pypi.org/project/gpuemu/"><img src="https://img.shields.io/pypi/pyversions/gpuemu?style=flat-square&logo=python&logoColor=white" alt="Python versions"></a>
   <a href="https://github.com/skelf-labs/gpuemu/blob/main/LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square" alt="License"></a>
-  <a href="https://docs.skelfresearch.com/gpuemu"><img src="https://img.shields.io/badge/docs-skelfresearch.com-informational?style=flat-square" alt="Docs"></a>
+  <a href="https://skelf-labs.github.io/gpuemu/"><img src="https://img.shields.io/badge/docs-GitHub_Pages-informational?style=flat-square" alt="Docs"></a>
 </p>
 
 `gpuemu` is the Python client for [**gpuemu**](https://github.com/skelf-labs/gpuemu),
@@ -124,12 +124,12 @@ Each default is anchored to a measured study: fp64 oracle (P1: 9/9 bugs caught a
 controls flagged on one GPU; 10/10 and 0/16 on five GPU classes), calibrated tolerances
 (P2: +9.3 pp recall for +1.1 pp control false positives), input generation (P3: boundary
 shapes 78% recall at 0% false positives; adversarial values 99% recall but 94% false
-positives), and PTX lint (P4). See **[The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence)**.
+positives), and PTX lint (P4). See **[The Evidence](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence/)**.
 
 ## Documentation
 
-- Quick start: **[5-minute first validation](https://docs.skelfresearch.com/gpuemu/getting-started/quickstart)**
-- Project docs: **[docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu)**
+- Quick start: **[5-minute first validation](https://skelf-labs.github.io/gpuemu/getting-started/quickstart/)**
+- Project docs: **[skelf-labs.github.io/gpuemu](https://skelf-labs.github.io/gpuemu/)**
 - Source & issues: **[github.com/skelf-labs/gpuemu](https://github.com/skelf-labs/gpuemu)**
 
 ## Development

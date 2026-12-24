@@ -64,8 +64,8 @@ gpuemu-common = "0.1"
 ## Documentation
 
 - API docs: **[docs.rs/gpuemu-common](https://docs.rs/gpuemu-common)**
-- Project docs: **[docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu)**
-- Architecture: **[Architecture deep dive](https://docs.skelfresearch.com/gpuemu/concepts/architecture)**
+- Project docs: **[skelf-labs.github.io/gpuemu](https://skelf-labs.github.io/gpuemu/)**
+- Architecture: **[Architecture deep dive](https://skelf-labs.github.io/gpuemu/concepts/architecture/)**
 
 ## License
 

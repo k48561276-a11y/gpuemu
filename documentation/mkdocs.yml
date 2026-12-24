@@ -1,6 +1,6 @@
 site_name: gpuemu
 site_description: GPU-less development, assessment, and validation for deep learning kernels
-site_url: https://docs.skelfresearch.com/gpuemu
+site_url: https://skelf-labs.github.io/gpuemu/
 
 repo_name: skelf-labs/gpuemu
 repo_url: https://github.com/skelf-labs/gpuemu

@@ -1,7 +1,7 @@
 # Contributing to gpuemu
 
 Thanks for helping. This page is the short version. The full guide (repository layout, architecture
-and coding conventions) is the [Contributing Guide](https://docs.skelfresearch.com/gpuemu/development/contributing)
+and coding conventions) is the [Contributing Guide](https://skelf-labs.github.io/gpuemu/development/contributing/)
 in the docs.
 
 ## Build

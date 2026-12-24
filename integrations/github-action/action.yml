@@ -6,7 +6,7 @@ description: |
 
   Built on top of `gpuemu ci --format sarif --report-file pr-comment=...
   --report-file json=...`; see
-  docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to for what this catches.
+  skelf-labs.github.io/gpuemu/why-gpuemu/compared-to for what this catches.
 
 author: Skelf Labs
 branding:

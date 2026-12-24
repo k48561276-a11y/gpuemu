@@ -69,8 +69,8 @@ behind your own client.
 ## Documentation
 
 - API docs: **[docs.rs/gpuemu-daemon](https://docs.rs/gpuemu-daemon)**
-- Project docs: **[docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu)**
-- The evidence (P1–P4): **[The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence)**
+- Project docs: **[skelf-labs.github.io/gpuemu](https://skelf-labs.github.io/gpuemu/)**
+- The evidence (P1–P4): **[The Evidence](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence/)**
 
 ## License
 

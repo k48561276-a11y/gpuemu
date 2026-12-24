@@ -51,8 +51,8 @@ all = [
 gpuemu = "gpuemu.pytest_plugin"
 
 [project.urls]
-Homepage = "https://docs.skelfresearch.com/gpuemu"
-Documentation = "https://docs.skelfresearch.com/gpuemu"
+Homepage = "https://skelf-labs.github.io/gpuemu/"
+Documentation = "https://skelf-labs.github.io/gpuemu/"
 Repository = "https://github.com/skelf-labs/gpuemu"
 Issues = "https://github.com/skelf-labs/gpuemu/issues"
 

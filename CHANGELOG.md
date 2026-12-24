@@ -7,6 +7,22 @@ CLI, config and wire protocol between minor releases.
 
 ## [Unreleased]
 
+### Added
+
+- CI: cargo-deny checks RustSec advisories, licences and sources on the locked dependency graph on pull requests and weekly (#47).
+
+### Changed
+
+- The MkDocs user docs are published to GitHub Pages at
+  https://skelf-labs.github.io/gpuemu/ by `.github/workflows/docs.yml`
+  (`mkdocs build --strict` on every pull request, deploy from `main`). Two
+  `gpuemu-py` docstrings were fixed so the strict build passes.
+- Links to the old documentation host now point at the Pages site: README,
+  crate and `gpuemu-py` READMEs, CONTRIBUTING, the GitHub Action, the SARIF
+  `helpUri`/`informationUri` and Markdown/HTML report links, the `gpuemu init`
+  config template, `homepage`/`documentation` in `Cargo.toml`, the
+  `gpuemu-py` project URLs and the Homebrew/conda recipes.
+
 ### Fixed
 
 - vscode-gpuemu: working ESLint flat config; eslint 9+/typescript-eslint 8 (#96)

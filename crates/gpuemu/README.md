@@ -89,9 +89,9 @@ PyTorch / JAX / TensorFlow with `pip install gpuemu`.
 
 ## Documentation
 
-- Quick start: **[5-minute first validation](https://docs.skelfresearch.com/gpuemu/getting-started/quickstart)**
-- Project docs: **[docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu)**
-- Compared to alternatives: **[the gap gpuemu fills](https://docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to)**
+- Quick start: **[5-minute first validation](https://skelf-labs.github.io/gpuemu/getting-started/quickstart/)**
+- Project docs: **[skelf-labs.github.io/gpuemu](https://skelf-labs.github.io/gpuemu/)**
+- Compared to alternatives: **[the gap gpuemu fills](https://skelf-labs.github.io/gpuemu/why-gpuemu/compared-to/)**
 
 ## License
 

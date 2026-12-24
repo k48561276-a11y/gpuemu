@@ -295,7 +295,7 @@ class Client:
         op_name: str,
         inputs: Dict[str, np.ndarray],
         output: np.ndarray,
-        **kwargs,
+        **kwargs: Any,
     ) -> ValidationResult:
         """Validate an op output against its reference implementation.
 
@@ -423,7 +423,7 @@ class Client:
             >>> results = client.fuzz_op("matmul", seed=12345, iterations=100)
             >>> print(f"Passed: {results.passed}/{results.total}")
             >>> for failure in results.failures:
-            ...     print(f"  Seed {failure.seed}: {failure.failures[0]['message']}")
+            ...     print(f"  Seed {failure.seed}: {failure.failures[0].get('message')}")
         """
         if seed is None:
             seed = int(time.time_ns()) & 0xFFFFFFFFFFFFFFFF
@@ -806,7 +806,7 @@ class Client:
         inputs: Dict[str, np.ndarray],
         output: np.ndarray,
         seed: int,
-        **kwargs,
+        **kwargs: Any,
     ) -> ValidationResult:
         """Submit an op output for validation against the reference.
 
