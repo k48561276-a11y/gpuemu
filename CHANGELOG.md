@@ -7,6 +7,13 @@ CLI, config and wire protocol between minor releases.
 
 ## [Unreleased]
 
+### Changed
+
+- The MkDocs user docs are published to GitHub Pages at
+  https://skelf-labs.github.io/gpuemu/ by `.github/workflows/docs.yml`
+  (`mkdocs build --strict` on every pull request, deploy from `main`). Two
+  `gpuemu-py` docstrings were fixed so the strict build passes.
+
 ### Fixed
 
 - vscode-gpuemu: working ESLint flat config; eslint 9+/typescript-eslint 8 (#96)
