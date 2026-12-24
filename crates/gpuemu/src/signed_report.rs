@@ -213,7 +213,7 @@ td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
 <h2>Validated against the gpuemu research backing</h2>
 <div class="findings">
 <p>Each default in this validation regime is anchored to a measured study
-(see <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence">the evidence</a>).</p>
+(see <a href="https://skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence/">the evidence</a>).</p>
 <ul>
   <li><strong>P1 — Correctness illusion:</strong> the seeded oracle catches 9 / 9 LLM-style buggy kernels with 0 false positives on 15 controls on one GPU, and 10 / 10 with 0 / 16 on each of RTX 3060, A10, L40S, A100 SXM4 and H100 NVL.</li>
   <li><strong>P2 — Tolerance calibration:</strong> p95-of-controls × 1.5 envelopes raise kernel-bug recall from 73.2 % to 82.4 % on the seven paired buggy kernels, for 20 new false positives in 1,882 control cases.</li>

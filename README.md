@@ -17,10 +17,9 @@
 </p>
 
 <p align="center">
-  <a href="https://gpuemu.skelfresearch.com"><b>Website</b></a> •
-  <a href="https://docs.skelfresearch.com/gpuemu">Docs</a> •
-  <a href="https://docs.skelfresearch.com/gpuemu/getting-started/quickstart">Quick Start</a> •
-  <a href="https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem">The Problem</a> •
+  <a href="https://skelf-labs.github.io/gpuemu/"><b>Docs</b></a> •
+  <a href="https://skelf-labs.github.io/gpuemu/getting-started/quickstart/">Quick Start</a> •
+  <a href="https://skelf-labs.github.io/gpuemu/why-gpuemu/the-problem/">The Problem</a> •
   <a href="#research--evidence">Research</a> •
   <a href="https://github.com/skelf-labs/gpuemu/issues">Issues</a> •
   <a href="vscode-gpuemu">VS Code extension</a> •
@@ -142,18 +141,18 @@ gpuemu turns "silent wrong-output" from an invisible failure mode into a red CI 
 a replayable seed. It serves three profiles — each page leads with a real, cited regression
 the workflow prevents:
 
-- **[Frontier-lab kernel teams](https://docs.skelfresearch.com/gpuemu/who-uses-gpuemu/frontier-lab-kernel-team)**
+- **[Frontier-lab kernel teams](https://skelf-labs.github.io/gpuemu/who-uses-gpuemu/frontier-lab-kernel-team/)**
   (Anthropic / OpenAI / DeepMind / Meta / xAI) — a pre-merge correctness gate scaled to
   hundreds of ops, blocking PRs with replay-seed links.
-- **[OSS-inference maintainers](https://docs.skelfresearch.com/gpuemu/who-uses-gpuemu/oss-inference-maintainer)**
+- **[OSS-inference maintainers](https://skelf-labs.github.io/gpuemu/who-uses-gpuemu/oss-inference-maintainer/)**
   (vLLM / SGLang / TensorRT-LLM / llama.cpp / MLC-LLM) — a one-line GitHub Action that
   catches numerical regressions like SGLang #21238 and vLLM #26378 before release.
-- **[Inference-as-a-service vendors](https://docs.skelfresearch.com/gpuemu/who-uses-gpuemu/inference-vendor)**
+- **[Inference-as-a-service vendors](https://skelf-labs.github.io/gpuemu/who-uses-gpuemu/inference-vendor/)**
   (Fireworks / Together / Anyscale / Modal / Replicate / Baseten / Modular) — a signed
   Kernel Correctness Report customers verify offline as SLA evidence.
 
 Want to pilot the enterprise tier (private rule packs, on-prem daemon, signed reports)? See
-[Design Partners](https://docs.skelfresearch.com/gpuemu/why-gpuemu/design-partners).
+[Design Partners](https://skelf-labs.github.io/gpuemu/why-gpuemu/design-partners/).
 
 ## Install and validate your own kernel
 
@@ -221,7 +220,7 @@ The first question a champion gets asked is "isn't this just
 | FreeFuzz / DocTer / NablaFuzz / FuzzGPT | API-level DL framework fuzzers | API layer, not kernel; an ACM TOSEM 2026 study measured 6.5 % (34/517) real-world bug catch |
 
 The full walk-through, citations, and the five moat signals it surfaces live in
-[the Compared to alternatives page](https://docs.skelfresearch.com/gpuemu/why-gpuemu/compared-to).
+[the Compared to alternatives page](https://skelf-labs.github.io/gpuemu/why-gpuemu/compared-to/).
 
 ## Execution modes
 
@@ -283,7 +282,7 @@ Not on the Marketplace yet; build it from [`vscode-gpuemu/`](vscode-gpuemu). Val
 | [`examples`](examples) | `cpu_softmax_bug.py`, the CPU quick start. |
 | [`receipts`](receipts) | The data behind the README's numbers (paper tables and CPU re-runs), with `SHA256SUMS`. |
 | [`docs`](docs) | Design notes and the [CLI/daemon contract](docs/CONTRACT.md); `docs/src` is an mdBook. |
-| [`documentation`](documentation) | MkDocs source of [docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu), the canonical user docs; `requirements-lock.txt`. |
+| [`documentation`](documentation) | MkDocs source of [skelf-labs.github.io/gpuemu](https://skelf-labs.github.io/gpuemu/), the canonical user docs; `requirements-lock.txt`. |
 | [`vscode-gpuemu`](vscode-gpuemu) | VS Code extension source (not on the Marketplace). |
 | [`integrations/github-action`](integrations/github-action) | Composite GitHub Action that runs `gpuemu ci` in the release image. |
 | [`templates`](templates) | CI templates written by `gpuemu init --ci github\|gitlab`. |
@@ -391,19 +390,19 @@ arXiv, and the kernel corpus they were measured on is public.
 The 26-op kernel corpus, with the experiment drivers and the analysis scripts behind
 each table, is at [skelf-labs/gpuemu-corpus][corpus]. The paper's raw run artefacts
 are not yet public. A one-page summary is on
-[The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence).
+[The Evidence](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence/).
 
 ---
 
 ## Documentation
 
-Full docs: **[docs.skelfresearch.com/gpuemu](https://docs.skelfresearch.com/gpuemu)**
+Full docs: **[skelf-labs.github.io/gpuemu](https://skelf-labs.github.io/gpuemu/)**
 
-- [The Problem](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem) — what allclose misses
-- [Industry Impact](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-industry-impact) — what silent bugs cost
-- [The Evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence) — P1–P4 in one page
-- [Quick Start](https://docs.skelfresearch.com/gpuemu/getting-started/quickstart) — first validation with your own kernel
-- [Architecture Deep Dive](https://docs.skelfresearch.com/gpuemu/concepts/architecture)
+- [The Problem](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-problem/) — what allclose misses
+- [Industry Impact](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-industry-impact/) — what silent bugs cost
+- [The Evidence](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence/) — P1–P4 in one page
+- [Quick Start](https://skelf-labs.github.io/gpuemu/getting-started/quickstart/) — first validation with your own kernel
+- [Architecture Deep Dive](https://skelf-labs.github.io/gpuemu/concepts/architecture/)
 
 ## Platform support
 
@@ -423,7 +422,7 @@ uv run --project gpuemu-py pytest gpuemu-py/tests  # Python
 
 Current test counts are in [CLAIMS.md](CLAIMS.md#tests).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Contributing Guide](https://docs.skelfresearch.com/gpuemu/development/contributing). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Contributing Guide](https://skelf-labs.github.io/gpuemu/development/contributing/). To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 

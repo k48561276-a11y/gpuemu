@@ -80,4 +80,4 @@ The action is the answer to:
 
 See [the OSS-inference walkthrough][icp-b] for the workflow this enables.
 
-[icp-b]: https://docs.skelfresearch.com/gpuemu/who-uses-gpuemu/oss-inference-maintainer
+[icp-b]: https://skelf-labs.github.io/gpuemu/who-uses-gpuemu/oss-inference-maintainer/

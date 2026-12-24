@@ -13,6 +13,11 @@ CLI, config and wire protocol between minor releases.
   https://skelf-labs.github.io/gpuemu/ by `.github/workflows/docs.yml`
   (`mkdocs build --strict` on every pull request, deploy from `main`). Two
   `gpuemu-py` docstrings were fixed so the strict build passes.
+- Links to the old documentation host now point at the Pages site: README,
+  crate and `gpuemu-py` READMEs, CONTRIBUTING, the GitHub Action, the SARIF
+  `helpUri`/`informationUri` and Markdown/HTML report links, the `gpuemu init`
+  config template, `homepage`/`documentation` in `Cargo.toml`, the
+  `gpuemu-py` project URLs and the Homebrew/conda recipes.
 
 ### Fixed
 

@@ -14,8 +14,8 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 authors = ["Dipankar Sarkar <25072+dipankar@users.noreply.github.com>"]
 repository = "https://github.com/skelf-labs/gpuemu"
-homepage = "https://docs.skelfresearch.com/gpuemu"
-documentation = "https://docs.skelfresearch.com/gpuemu"
+homepage = "https://skelf-labs.github.io/gpuemu/"
+documentation = "https://skelf-labs.github.io/gpuemu/"
 rust-version = "1.74"
 
 [workspace.dependencies]

@@ -575,7 +575,7 @@ impl SarifReport {
                     "id": id,
                     "name": id,
                     "shortDescription": { "text": id },
-                    "helpUri": "https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-problem"
+                    "helpUri": "https://skelf-labs.github.io/gpuemu/why-gpuemu/the-problem/"
                 })
             })
             .collect();
@@ -588,7 +588,7 @@ impl SarifReport {
                     "driver": {
                         "name": "gpuemu",
                         "version": version,
-                        "informationUri": "https://docs.skelfresearch.com/gpuemu",
+                        "informationUri": "https://skelf-labs.github.io/gpuemu/",
                         "rules": rules
                     }
                 },
@@ -711,7 +711,7 @@ impl PrCommentReport {
         } else {
             md.push_str(
                 "\n*All ops pass the schema-aware fuzz + fp64-reference oracle. \
-                 See [the evidence](https://docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence) \
+                 See [the evidence](https://skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence/) \
                  for what this validates.*\n",
             );
         }
@@ -952,6 +952,6 @@ mod tests {
         assert!(md.starts_with("## ✅ gpuemu correctness report"));
         assert!(md.contains("**1 passed**, **0 failed**"));
         assert!(!md.contains("### Validation failures"));
-        assert!(md.contains("docs.skelfresearch.com/gpuemu/why-gpuemu/the-evidence"));
+        assert!(md.contains("skelf-labs.github.io/gpuemu/why-gpuemu/the-evidence"));
     }
 }

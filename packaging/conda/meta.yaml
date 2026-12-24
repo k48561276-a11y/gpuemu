@@ -43,7 +43,7 @@ test:
     - python -c "import gpuemu_py; print(gpuemu_py.__version__)"
 
 about:
-  home: https://docs.skelfresearch.com/gpuemu
+  home: https://skelf-labs.github.io/gpuemu/
   license: MIT OR Apache-2.0
   license_family: MIT
   license_file:
@@ -57,7 +57,7 @@ about:
     GPU kernel bugs that ship past every public benchmark today (P1: 9/9
     illusions caught across 5 GPU classes; see arXiv:2606.20128 and the
     kernel corpus at https://github.com/skelf-labs/gpuemu-corpus).
-  doc_url: https://docs.skelfresearch.com/gpuemu
+  doc_url: https://skelf-labs.github.io/gpuemu/
   dev_url: https://github.com/skelf-labs/gpuemu
 
 extra:
